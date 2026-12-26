@@ -735,6 +735,9 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
 <script defer src="https://cloud.umami.is/script.js" data-website-id="557305ea-49b4-42f5-82a4-0c6024a1ee7e"></script>
 </head>
 <body>
+<div id="promo-alerta" style="position:sticky;top:0;z-index:9999;background:#17100B;color:#fff;text-align:center;padding:12px 16px;font-family:Inter,sans-serif;font-weight:700;font-size:15px">⚠️ Completo de <s>R$ 47</s> por <span style="color:#FF7A00">R$ 37</span> — acaba em <span id="promo-timer">10:00</span> · cupom <b>ACABA10</b> <a href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-promo-acaba10" style="color:#FF7A00;text-decoration:underline">Pegar agora</a></div>
+<script>(function(){var fim=Date.now()+10*60*1000;var el=document.getElementById('promo-timer');var bar=document.getElementById('promo-alerta');function tick(){var r=Math.max(0,fim-Date.now());var m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(r<=0){bar.style.display='none';clearInterval(iv);}}var iv=setInterval(tick,250);tick();})();</script>
+
 
 <div class="launch-bar">Planos a partir de <strong>R$ 9,90</strong> — o Essencial, plano principal, por <strong>R$ 27</strong>.</div>
 
