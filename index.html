@@ -552,7 +552,7 @@ a.tile:focus-visible,a.profile-head:focus-visible{outline:3px solid var(--orange
 .pay-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px;position:relative}
 .pay-row span{border:1px solid var(--orange-border);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:600;color:var(--muted);background:#FFF7EF}
 
-/* ---------- Planos 27 / 47 / 97 ---------- */
+/* ---------- Planos 9,90 / 27 / 47 ---------- */
 #planos{scroll-margin-top:24px}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px;align-items:stretch;text-align:left}
 .plan{
@@ -602,15 +602,15 @@ a.tile:focus-visible,a.profile-head:focus-visible{outline:3px solid var(--orange
   box-shadow:0 14px 32px rgba(242,84,0,.32);
   animation:pulse 2.2s ease-in-out infinite;
 }
-.plan.premium{background:#17100B;border-color:#17100B;color:#fff}
-.plan.premium .plan-for{color:#D8C4AE}
-.plan.premium .plan-price{color:#fff}
-.plan.premium .plan-old{color:#D8C4AE}
-.plan.premium li{color:#E8D9C9}
-.plan.premium li strong{color:#fff}
-.plan.premium li::before{color:#FF9A3D}
-.plan.premium .plan-cta{background:#fff;color:var(--orange-text);border-color:#fff}
-.plan.premium .plan-cta:hover{background:var(--orange-tint)}
+
+
+
+
+
+
+
+
+
 .plans-foot{
   text-align:center;margin-top:30px;color:var(--muted);font-size:15.5px;font-weight:600;
 }
@@ -732,11 +732,11 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
   .phone-right{transform:rotate(3.5deg)}
 }
 </style>
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="557305ea-49b4-42f5-82a4-0c6024a1ee7e"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="557305ea-49b4-42f5-82a4-0c6024a1ee7e"></script>
 </head>
 <body>
 
-<div class="launch-bar">Planos a partir de <strong>R$ 27</strong> — o Completo sai de <s>R$ 97</s> por <strong>R$ 47</strong> no lançamento.</div>
+<div class="launch-bar">Planos a partir de <strong>R$ 9,90</strong> — o Essencial, plano principal, por <strong>R$ 27</strong>.</div>
 
 <!-- ============ HERÓI ============ -->
 <header class="hero">
@@ -787,12 +787,12 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
     </div>
 
     <div class="hero-price">
-      <p class="old">De <s>R$ 97</s> por apenas</p>
-      <p class="now">R$ 47 <small>no lançamento</small></p>
+      <p class="old">Plano principal Essencial</p>
+      <p class="now">R$ 27 <small>pagamento único</small></p>
     </div>
     <a class="cta" href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-plano-completo-47">Quero o Pack Humor 3D</a>
     <p class="cta-note"><strong>Precisa de computador</strong> · roda no <strong>Muse gratuito</strong> · Pix, cartão parcelado ou boleto</p>
-    <p><a class="hero-plans-link" href="#planos">Ou comece no Essencial por R$ 27 — ver os 3 planos</a></p>
+    <p><a class="hero-plans-link" href="#planos">Ou comece nos Roteiros prontos por R$ 9,90 — ver os 3 planos</a></p>
     <p><span class="guarantee-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Garantia de 7 dias — se não for para você, o dinheiro volta</span></p>
   </div>
 </header>
@@ -803,13 +803,27 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
     <div class="reveal center">
       <span class="eyebrow">Escolha seu plano</span>
       <h2 id="planos-titulo">Três planos, <span class="y">um sistema</span></h2>
-      <p class="lead">Comece só com o motor, leve o sistema completo que o Gustavo usa — ou garanta também as atualizações e os roteiros extras.</p>
+      <p class="lead">Comece pelos roteiros prontos, entre pelo Essencial — o plano principal — ou leve o sistema completo que o Gustavo usa.</p>
     </div>
 
     <div class="plans">
       <article class="plan reveal">
+        <h3>Roteiros prontos</h3>
+        <p class="plan-for">Para começar pelas ideias, sem ficar sem roteiro.</p>
+        <p class="plan-price"><sup>R$</sup> 9,90</p>
+        <p class="plan-old">Pagamento único</p>
+        <ul>
+          <li><strong>Pack de roteiros prontos</strong> no formato que já viralizou</li>
+          <li>Premissas e ganchos para adaptar aos seus vídeos</li>
+          <li>Entrada pelo menor preço</li>
+        </ul>
+        <a class="plan-cta" href="https://pay.kiwify.com.br/bDTHU79" data-umami-event="clique-plano-roteiros-990">Quero os Roteiros — R$ 9,90</a>
+      </article>
+
+      <article class="plan featured reveal">
+        <span class="best-badge">Mais vendido</span>
         <h3>Essencial</h3>
-        <p class="plan-for">Para entrar pelo menor preço e já renderizar seus vídeos.</p>
+        <p class="plan-for">O plano principal: motor + guia para já renderizar seus vídeos.</p>
         <p class="plan-price"><sup>R$</sup> 27</p>
         <p class="plan-old">Pagamento único</p>
         <ul>
@@ -821,12 +835,11 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
         <a class="plan-cta" href="https://pay.kiwify.com.br/UcCKTLy" data-umami-event="clique-plano-essencial-27">Quero o Essencial — R$ 27</a>
       </article>
 
-      <article class="plan featured reveal">
-        <span class="best-badge">Mais vendido</span>
+      <article class="plan reveal">
         <h3>Completo</h3>
         <p class="plan-for">O sistema inteiro dos vídeos que passaram de 100 mil views.</p>
         <p class="plan-price"><sup>R$</sup> 47</p>
-        <p class="plan-old">De <s>R$ 97</s> por <b>R$ 47 no lançamento</b></p>
+        <p class="plan-old">Pagamento único</p>
         <ul>
           <li><strong>Motor Diorama completo</strong> — maquete, bonecos, cenários e render 1080×1920</li>
           <li><strong>12 skills nomeadas</strong> — estilos, narração, ganchos e engenharia reversa</li>
@@ -835,19 +848,6 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
           <li><strong>Bônus 2:</strong> checklist de postagem</li>
         </ul>
         <a class="plan-cta" href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-plano-completo-47">Quero o Completo — R$ 47</a>
-      </article>
-
-      <article class="plan premium reveal">
-        <h3>Premium</h3>
-        <p class="plan-for">Para quem quer o sistema completo e continuar recebendo o que vier depois.</p>
-        <p class="plan-price"><sup>R$</sup> 97</p>
-        <p class="plan-old">Pagamento único</p>
-        <ul>
-          <li><strong>Tudo do plano Completo</strong> — motor, 12 skills, guia e os 2 bônus</li>
-          <li><strong>Atualizações futuras</strong> das skills, sem pagar de novo</li>
-          <li><strong>Pack de roteiros extras</strong> para não ficar sem ideia de vídeo</li>
-        </ul>
-        <a class="plan-cta" href="https://pay.kiwify.com.br/RkEZXud" data-umami-event="clique-plano-premium-97">Quero o Premium — R$ 97</a>
       </article>
     </div>
 
@@ -1001,7 +1001,7 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
     </div>
     <div class="cta-block reveal">
       <a class="cta" href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-plano-completo-47">Começar agora por R$ 47</a>
-      <p class="cta-note">De <s>R$ 97</s> no lançamento · precisa de computador · Muse gratuito</p>
+      <p class="cta-note">Pagamento único · precisa de computador · Muse gratuito</p>
       <p><span class="guarantee-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>7 dias de garantia</span></p>
     </div>
   </div>
@@ -1159,7 +1159,7 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
 <section aria-labelledby="bonus">
   <div class="wrap">
     <div class="reveal">
-      <span class="eyebrow">Inclusos nos planos Completo e Premium</span>
+      <span class="eyebrow">Inclusos no plano Completo</span>
       <h2 id="bonus">E ainda leva <span class="y">dois bônus</span></h2>
     </div>
     <div class="bonus-grid">
@@ -1272,11 +1272,11 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
       </details>
       <details class="reveal">
         <summary>Qual a diferença entre os 3 planos?</summary>
-        <p class="answer">O <strong>Essencial (R$ 27)</strong> traz o motor diorama e o guia de instalação. O <strong>Completo (R$ 47, de R$ 97)</strong> é o sistema inteiro: motor, as 12 skills, o guia e os dois bônus. O <strong>Premium (R$ 97)</strong> inclui tudo do Completo, mais as <strong>atualizações futuras</strong> das skills e o <strong>pack de roteiros extras</strong>.</p>
+        <p class="answer">O <strong>Roteiros prontos (R$ 9,90)</strong> é a entrada pelas ideias. O <strong>Essencial (R$ 27)</strong>, plano principal, traz o motor diorama e o guia de instalação. O <strong>Completo (R$ 47)</strong> é o sistema inteiro: motor, as 12 skills, o guia e os dois bônus.</p>
       </details>
       <details class="reveal">
         <summary>Como recebo o acesso?</summary>
-        <p class="answer">O pagamento é feito pela <strong>Kiwify</strong> (Pix, cartão parcelado ou boleto). Depois da confirmação, você recebe o acesso ao material do plano que escolheu — no Completo e no Premium, motor, as 12 skills, os dois bônus e o guia de instalação.</p>
+        <p class="answer">O pagamento é feito pela <strong>Kiwify</strong> (Pix, cartão parcelado ou boleto). Depois da confirmação, você recebe o acesso ao material do plano que escolheu — no Completo, motor, as 12 skills, os dois bônus e o guia de instalação.</p>
       </details>
       <details class="reveal">
         <summary>E se eu não gostar? Tem garantia?</summary>
@@ -1301,7 +1301,7 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
       <h2 id="final">O próximo vídeo do seu canal pode ser <span class="y">feito assim</span></h2>
       <p class="lead" style="margin:0 auto 36px">Sem aparecer, sem desenhar, sem editar frame a frame — e sem pagar assinatura para começar. Você escreve a piada; o pack cuida do resto.</p>
       <a class="cta" href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-plano-completo-47">Quero o Pack Humor 3D por R$ 47</a>
-      <p class="cta-note">De <s>R$ 97</s> por <strong>R$ 47 no lançamento</strong> · Pix, cartão ou boleto · precisa de computador</p>
+      <p class="cta-note"><strong>R$ 47</strong> pagamento único · Pix, cartão ou boleto · precisa de computador</p>
       <p><span class="guarantee-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>7 dias de garantia</span></p>
     </div>
   </div>
@@ -1315,7 +1315,7 @@ footer a{color:#FFB37A;text-decoration:none;font-weight:600}
 </footer>
 
 <div class="sticky-cta">
-  <a class="cta" href="#planos">Ver os 3 planos — a partir de R$ 27<small>Completo de R$ 97 por R$ 47 · garantia de 7 dias</small></a>
+  <a class="cta" href="#planos">Ver os 3 planos — a partir de R$ 9,90<small>Essencial R$ 27 · garantia de 7 dias</small></a>
 </div>
 
 <script>
