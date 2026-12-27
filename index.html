@@ -820,10 +820,33 @@ section.prova-min{padding:44px 0}
 .prova-min .phone-right{margin-top:20px}
 .prova-min .disclaimer{margin-top:16px;padding:12px 16px;font-size:13.5px;text-align:center}
 @media (max-width:760px){.prova-min .proof-grid{grid-template-columns:1fr 1fr}}
+
+/* feixe de luz roxa atravessando a página (2026-12-27) */
+.feixe-roxo{
+  position:fixed;inset:-60% -60%;z-index:40;pointer-events:none;
+  background:
+    linear-gradient(115deg,
+      transparent 40%,
+      rgba(124,58,237,0) 44%,
+      rgba(124,58,237,.10) 47.5%,
+      rgba(167,139,250,.22) 50%,
+      rgba(124,58,237,.10) 52.5%,
+      rgba(124,58,237,0) 56%,
+      transparent 60%);
+  background-size:220% 220%;
+  background-position:120% 50%;
+  animation:feixe-roxo-varre 16s ease-in-out infinite;
+}
+@keyframes feixe-roxo-varre{
+  0%,18%{background-position:120% 50%}
+  55%,72%{background-position:-20% 50%}
+  100%{background-position:120% 50%}
+}
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="557305ea-49b4-42f5-82a4-0c6024a1ee7e"></script>
 </head>
 <body>
+<div class="feixe-roxo" aria-hidden="true"></div>
 <div id="promo-alerta" style="position:sticky;top:0;z-index:9999;background:#17100B;color:#fff;text-align:center;padding:12px 16px;font-family:Inter,sans-serif;font-weight:700;font-size:15px">⚠️ Completo de <s>R$ 97</s> por <span style="color:#FF7A00">R$ 27</span> — acaba em <span id="promo-timer">10:00</span> <a href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-promo-completo-27" style="color:#FF7A00;text-decoration:underline">Pegar agora</a></div>
 <script>(function(){var fim=Date.now()+10*60*1000;var el=document.getElementById('promo-timer');var bar=document.getElementById('promo-alerta');function tick(){var r=Math.max(0,fim-Date.now());var m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(r<=0){bar.style.display='none';clearInterval(iv);}}var iv=setInterval(tick,250);tick();})();</script>
 
