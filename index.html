@@ -42,8 +42,6 @@ alt=""
 html{scroll-behavior:smooth}
 body{
   background:linear-gradient(160deg,#FFFFFF 0%,#FFF3E6 28%,#FFE3CC 52%,#FFF7EF 76%,#FFDDBE 100%);
-  background-size:220% 220%;
-  animation:bg-degrade 22s ease-in-out infinite;
   color:var(--text);
   font-family:Inter,system-ui,-apple-system,sans-serif;
   font-size:17px; line-height:1.6;
@@ -52,28 +50,23 @@ body{
   overflow-x:hidden;
   position:relative;
 }
-@keyframes bg-degrade{
-  0%{background-position:0% 0%}
-  50%{background-position:100% 100%}
-  100%{background-position:0% 0%}
-}
 body::before,body::after{
   content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0;
-  filter:blur(70px);
+  will-change:transform,opacity;
 }
 body::before{
   width:520px;height:520px;top:-160px;right:-140px;
   background:radial-gradient(closest-side,rgba(255,122,0,.34),transparent 72%);
-  animation:brilho-laranja 9s ease-in-out infinite;
+  animation:brilho-laranja 14s ease-in-out infinite;
 }
 body::after{
   width:460px;height:460px;bottom:-180px;left:-140px;
   background:radial-gradient(closest-side,rgba(255,166,77,.30),transparent 72%);
-  animation:brilho-laranja 11s ease-in-out infinite reverse;
+  animation:brilho-laranja 17s ease-in-out infinite reverse;
 }
 @keyframes brilho-laranja{
   0%,100%{transform:scale(1);opacity:.75}
-  50%{transform:scale(1.18);opacity:1}
+  50%{transform:scale(1.12);opacity:1}
 }
 @media (prefers-reduced-motion:reduce){
   body,body::before,body::after{animation:none}
@@ -85,7 +78,7 @@ a{color:inherit}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 section{padding:72px 0;position:relative;z-index:1}
 header,footer{position:relative;z-index:1}
-section.alt{background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+section.alt{background:rgba(255,255,255,.72)}
 section.orange{
   background:linear-gradient(180deg,#FF7A00 0%,#FF6200 55%,#F25400 100%);
   color:#fff;
@@ -136,8 +129,8 @@ h2 .y,.y{color:var(--orange-deep)}
 .cta:hover{transform:translateY(-2px) scale(1.02)}
 .cta:active{transform:scale(.98)}
 @keyframes pulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.38),0 14px 32px rgba(242,84,0,.30)}
-  50%{box-shadow:0 0 0 14px rgba(255,106,0,0),0 14px 32px rgba(242,84,0,.30)}
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.025)}
 }
 .cta-note{color:var(--muted);font-size:14px;margin-top:14px}
 .cta-note strong{color:var(--text)}
@@ -276,7 +269,7 @@ h2 .y,.y{color:var(--orange-deep)}
 
 /* phones com os perfis: moldura preta, tela branca */
 .phone-stage{position:relative;margin:56px auto 0;width:min(760px,100%)}
-.halo{position:absolute;inset:-14% -10%;background:radial-gradient(closest-side,var(--orange-glow),transparent 72%);filter:blur(10px);animation:halo 4s ease-in-out infinite}
+.halo{position:absolute;inset:-14% -10%;background:radial-gradient(closest-side,var(--orange-glow),transparent 72%);animation:halo 6s ease-in-out infinite;will-change:transform,opacity}
 @keyframes halo{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
 .phones{position:relative;display:flex;justify-content:center;align-items:flex-start}
 .phone{
@@ -285,10 +278,10 @@ h2 .y,.y{color:var(--orange-deep)}
   border:1px solid #2A1D12;
   box-shadow:0 44px 80px rgba(120,53,5,.28);
 }
-.phone-left{transform:rotate(-3.5deg);margin-right:-26px;z-index:2;animation:floatL 6s ease-in-out infinite}
-.phone-right{transform:rotate(3.5deg);margin-left:-26px;margin-top:34px;animation:floatR 6s ease-in-out infinite}
-@keyframes floatL{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(-2.2deg) translateY(-12px)}}
-@keyframes floatR{0%,100%{transform:rotate(3.5deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-12px)}}
+.phone-left{transform:rotate(-3.5deg);margin-right:-26px;z-index:2;animation:floatL 8s ease-in-out infinite;will-change:transform}
+.phone-right{transform:rotate(3.5deg);margin-left:-26px;margin-top:34px;animation:floatR 8s ease-in-out infinite;will-change:transform}
+@keyframes floatL{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(-2.2deg) translateY(-8px)}}
+@keyframes floatR{0%,100%{transform:rotate(3.5deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-8px)}}
 .screen{position:relative;border-radius:33px;overflow:hidden;background:#fff;text-align:left;color:var(--text)}
 .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:76px;height:19px;background:#17100B;border-radius:999px;z-index:4}
 .profile-head{padding:38px 16px 12px}
@@ -357,9 +350,9 @@ a.tile:focus-visible,a.profile-head:focus-visible{outline:3px solid var(--orange
 .chip b{color:var(--orange-deep);font-family:Montserrat,sans-serif}
 .chip-a{left:-4%;top:6%}
 .chip-b{right:-4%;bottom:4%}
-.blur-blob{position:absolute;border-radius:50%;filter:blur(26px);pointer-events:none;z-index:1}
-.blob1{width:150px;height:150px;background:rgba(255,122,0,.22);left:0;top:12%}
-.blob2{width:110px;height:110px;background:rgba(255,122,0,.16);right:0;bottom:8%}
+.blur-blob{position:absolute;border-radius:50%;pointer-events:none;z-index:1}
+.blob1{width:220px;height:220px;background:radial-gradient(closest-side,rgba(255,122,0,.22),transparent 72%);left:-40px;top:8%}
+.blob2{width:180px;height:180px;background:radial-gradient(closest-side,rgba(255,122,0,.16),transparent 72%);right:-40px;bottom:4%}
 
 /* ---------- Proof cards brancos ---------- */
 .proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
@@ -604,7 +597,7 @@ a.tile:focus-visible,a.profile-head:focus-visible{outline:3px solid var(--orange
   box-shadow:0 14px 34px rgba(194,65,12,.07);
 }
 .plan h3{font-size:21px;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
-.plan.featured h3{color:#7C3AED;text-shadow:0 0 10px rgba(147,51,234,.55),0 0 26px rgba(168,85,247,.45),0 0 48px rgba(192,38,211,.30)}
+.plan.featured h3{color:#7C3AED;text-shadow:0 0 10px rgba(147,51,234,.55),0 0 24px rgba(168,85,247,.40)}
 .plan .plan-for{color:var(--muted);font-size:15px;line-height:1.5;margin-top:8px;min-height:45px}
 .plan .plan-price{font-family:Montserrat,sans-serif;font-weight:900;font-size:56px;line-height:1;color:var(--text);margin:20px 0 6px}
 .plan .plan-price sup{font-size:.42em;vertical-align:super}
@@ -821,26 +814,22 @@ section.prova-min{padding:44px 0}
 .prova-min .disclaimer{margin-top:16px;padding:12px 16px;font-size:13.5px;text-align:center}
 @media (max-width:760px){.prova-min .proof-grid{grid-template-columns:1fr 1fr}}
 
-/* feixe de luz roxa atravessando a página (2026-12-27) */
+/* feixe de luz roxa atravessando a página (2026-12-27, otimizado: transform) */
 .feixe-roxo{
-  position:fixed;inset:-60% -60%;z-index:40;pointer-events:none;
-  background:
-    linear-gradient(115deg,
-      transparent 40%,
-      rgba(124,58,237,0) 44%,
-      rgba(124,58,237,.10) 47.5%,
-      rgba(167,139,250,.22) 50%,
-      rgba(124,58,237,.10) 52.5%,
-      rgba(124,58,237,0) 56%,
-      transparent 60%);
-  background-size:220% 220%;
-  background-position:120% 50%;
-  animation:feixe-roxo-varre 16s ease-in-out infinite;
+  position:fixed;top:-25%;bottom:-25%;left:0;width:min(420px,62vw);z-index:40;pointer-events:none;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(124,58,237,.08) 30%,
+    rgba(167,139,250,.20) 50%,
+    rgba(124,58,237,.08) 70%,
+    transparent 100%);
+  transform:translateX(-170%) skewX(-16deg);
+  will-change:transform;
+  animation:feixe-roxo-varre 18s ease-in-out infinite;
 }
 @keyframes feixe-roxo-varre{
-  0%,18%{background-position:120% 50%}
-  55%,72%{background-position:-20% 50%}
-  100%{background-position:120% 50%}
+  0%,22%{transform:translateX(-170%) skewX(-16deg)}
+  58%,100%{transform:translateX(340%) skewX(-16deg)}
 }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="557305ea-49b4-42f5-82a4-0c6024a1ee7e"></script>
@@ -848,7 +837,7 @@ section.prova-min{padding:44px 0}
 <body>
 <div class="feixe-roxo" aria-hidden="true"></div>
 <div id="promo-alerta" style="position:sticky;top:0;z-index:9999;background:#17100B;color:#fff;text-align:center;padding:12px 16px;font-family:Inter,sans-serif;font-weight:700;font-size:15px">⚠️ Completo de <s>R$ 97</s> por <span style="color:#FF7A00">R$ 27</span> — acaba em <span id="promo-timer">10:00</span> <a href="https://pay.kiwify.com.br/yohDNk8" data-umami-event="clique-promo-completo-27" style="color:#FF7A00;text-decoration:underline">Pegar agora</a></div>
-<script>(function(){var fim=Date.now()+10*60*1000;var el=document.getElementById('promo-timer');var bar=document.getElementById('promo-alerta');function tick(){var r=Math.max(0,fim-Date.now());var m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(r<=0){bar.style.display='none';clearInterval(iv);}}var iv=setInterval(tick,250);tick();})();</script>
+<script>(function(){var fim=Date.now()+10*60*1000;var el=document.getElementById('promo-timer');var bar=document.getElementById('promo-alerta');function tick(){var r=Math.max(0,fim-Date.now());var m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(r<=0){bar.style.display='none';clearInterval(iv);}}var iv=setInterval(tick,1000);tick();})();</script>
 
 
 <div class="launch-bar">Planos a partir de <strong>R$ 9,90</strong> — o Completo, de <s>R$ 97</s> por <strong>R$ 27</strong>.</div>
