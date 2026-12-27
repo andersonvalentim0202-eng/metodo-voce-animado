@@ -338,6 +338,14 @@
       .tema-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
       .tema-toggle .chip{height:36px;padding:0 14px;font-size:13.5px;background:var(--surface-2)}
       .tema-toggle .chip[aria-pressed="true"]{background:var(--orange);color:var(--orange-ink)}
+      .video-opts{margin:0 0 18px;padding:16px;border-radius:18px;background:var(--surface-2)}
+      .video-opts h3{margin:0 0 4px;font-size:15px;font-weight:800}
+      .video-opts p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5}
+      .vo-group{margin-top:10px}
+      .vo-group>span{display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--muted)}
+      .vo-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .vo-chips .chip{height:36px;padding:0 14px;font-size:13.5px;background:var(--bg)}
+      .vo-chips .chip[aria-pressed="true"]{background:var(--orange);color:var(--orange-ink)}
       .style-context-help{margin:8px 2px 0;font-size:13px;line-height:1.5;color:var(--faint)}
       .detail-context{margin-bottom:18px}
       .detail-context label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
@@ -480,7 +488,7 @@
         <div class="empty-steps">
           <div class="empty-step"><b>1</b><span><strong>Escolhe estilo e contexto</strong> ali em cima, um do lado do outro.</span></div>
           <div class="empty-step"><b>2</b><span><strong>Responde o funil daquele estilo</strong> — cada formato tem as perguntas certas dele, em poucos passos.</span></div>
-          <div class="empty-step"><b>3</b><span><strong>Copia o prompt pronto</strong>, já montado das tuas respostas, e cola no Muse pra produzir.</span></div>
+          <div class="empty-step"><b>3</b><span><strong>Copia o prompt pronto</strong>, já montado das tuas respostas, e cola no Flow (um clipe por vez) ou no Muse pra produzir.</span></div>
         </div>
       </section>
 
@@ -578,6 +586,34 @@
           <input class="tema-input" id="humor-tema" type="text" maxlength="140" hidden
                  placeholder="Ex.: um gato que vira prefeito da cidade"
                  aria-label="Tema livre do vídeo de humor" autocomplete="off" />
+        </div>
+
+        <div class="video-opts" aria-label="Opções do vídeo">
+          <h3>Opções do vídeo</h3>
+          <p>Valem pro prompt gerado. Sem texto = o Flow gera limpo e a legenda entra na edição (recomendado, evita letra torta). Com texto = título e legenda curta gerados na imagem.</p>
+          <div class="vo-group"><span>Texto na tela</span><div class="vo-chips" data-opt="texto">
+            <button class="chip" type="button" data-val="sem" aria-pressed="true">Sem texto (legenda na edição)</button>
+            <button class="chip" type="button" data-val="com" aria-pressed="false">Com texto</button>
+          </div></div>
+          <div class="vo-group"><span>Formato</span><div class="vo-chips" data-opt="formato">
+            <button class="chip" type="button" data-val="9:16 vertical" aria-pressed="true">9:16 vertical</button>
+            <button class="chip" type="button" data-val="16:9 horizontal" aria-pressed="false">16:9 horizontal</button>
+            <button class="chip" type="button" data-val="1:1 quadrado" aria-pressed="false">1:1 quadrado</button>
+          </div></div>
+          <div class="vo-group"><span>Duração</span><div class="vo-chips" data-opt="duracao">
+            <button class="chip" type="button" data-val="8s · 1 clipe" aria-pressed="true">8s · 1 clipe</button>
+            <button class="chip" type="button" data-val="16s · 2 clipes" aria-pressed="false">16s · 2 clipes</button>
+            <button class="chip" type="button" data-val="24s · 3 clipes" aria-pressed="false">24s · 3 clipes</button>
+            <button class="chip" type="button" data-val="32s · 4 clipes" aria-pressed="false">32s · 4 clipes</button>
+          </div></div>
+          <div class="vo-group"><span>Tom</span><div class="vo-chips" data-opt="tom">
+            <button class="chip" type="button" data-val="Natural" aria-pressed="true">Natural</button>
+            <button class="chip" type="button" data-val="Engraçado" aria-pressed="false">Engraçado</button>
+            <button class="chip" type="button" data-val="Direto pra vender" aria-pressed="false">Direto pra vender</button>
+            <button class="chip" type="button" data-val="Emocional" aria-pressed="false">Emocional</button>
+            <button class="chip" type="button" data-val="Tenso" aria-pressed="false">Tenso</button>
+            <button class="chip" type="button" data-val="Calmo" aria-pressed="false">Calmo</button>
+          </div></div>
         </div>
 
         <div class="prompt-section">
@@ -1096,6 +1132,37 @@
         });
       }
 
+      /* opções universais do vídeo (funil completo): texto, formato, duração, tom */
+      var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "8s · 1 clipe", tom: "Natural" };
+      function applyOpt(key, val) {
+        if (!key || !val) return;
+        if (key === "texto") videoOpts.texto = /^com/i.test(val) ? "com" : "sem";
+        else videoOpts[key] = val;
+        Array.prototype.forEach.call(document.querySelectorAll('.vo-chips[data-opt="' + key + '"] .chip'), function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-val") === videoOpts[key] ? "true" : "false");
+        });
+      }
+      function textoRule(titulo, soLegenda) {
+        if (videoOpts.texto === "com") {
+          if (soLegenda) return "Texto na tela: só a legenda curta da fala no rodapé, fonte simples e legível, ortografia perfeita. Sem título novo, logo ou marca d'água.";
+          return "Texto na tela: " + (titulo
+            ? "título grande no topo escrito exatamente \u201c" + titulo + "\u201d, poucas palavras, fonte simples e legível, ortografia perfeita; "
+            : "um título curto no topo resumindo o gancho, poucas palavras, fonte simples e legível, ortografia perfeita; ") +
+            "legenda curta da fala no rodapé. Nenhum outro texto, logo ou marca d'água.";
+        }
+        return "SEM nenhum texto na imagem: nada de título, legenda, logo, marca d'água, placa ou rótulo com letras legíveis (embalagens e telas sem letras). O texto entra depois, na edição.";
+      }
+      function formatoRule() {
+        return "Formato " + videoOpts.formato + (videoOpts.formato.indexOf("9:16") === 0 ? " (1080x1920)" : videoOpts.formato.indexOf("16:9") === 0 ? " (1920x1080)" : " (1080x1080)") + ".";
+      }
+      function duracaoRule() {
+        var n = parseInt(videoOpts.duracao, 10) || 8;
+        var clipes = Math.max(1, Math.round(n / 8));
+        return clipes === 1
+          ? "Duração: um clipe só, de até 8 segundos, cena contínua sem cortes."
+          : "Duração total ~" + n + "s, gerada em " + clipes + " clipes de até 8s: cola um clipe por vez no Flow, cada um em cena contínua sem cortes, mantendo o mesmo personagem, roupa e cenário em todos.";
+      }
+
       /* ================= COPIAR ================= */
       function premiseText(c) {
         return [
@@ -1112,57 +1179,46 @@
         ].join("\n");
       }
 
-      /* prompt completo pra colar no Muse e produzir o vídeo */
+      /* prompt de geração pro Flow/Veo: um clipe por cena, texto opcional;
+         título/legenda/banner/capa ficam na orientação de edição, fora da geração */
       function promptText(c) {
         var written = c.hookWritten.toUpperCase();
+        var base = "Dois bonecos 3D toy fofos e expressivos, amigos, em cenário miniatura de " +
+          c.contextLabel.toLowerCase() + ", cores vivas, luz bonita. Começa perto da ação, nunca vista de cima; " +
+          "no close só a cabeça gira. Constrangimento e duplo sentido só na sugestão, nada explícito, corpos nunca se atravessam. " +
+          "Tom " + videoOpts.tom.toLowerCase() + ".";
+        function clipe(n, acao, fala) {
+          return "CLIPE " + n + " DE 4 — cola só este bloco no Flow:\n" +
+            formatoRule() + " Cena única e contínua, sem cortes, sem troca de cenário. " + base + "\n" +
+            "Ação: " + acao + "\n" +
+            (fala
+              ? "Fala: narrador masculino brasileiro, humanizado, com emoção e pausa natural, diz exatamente: \u201c" + fala + "\u201d"
+              : "Sem fala neste clipe: só reação, som ambiente e um efeito seco engraçado.") + "\n" +
+            textoRule(n === 1 ? written : null, n > 1);
+        }
         return [
-          "Produz esse vídeo de humor 3D pra mim, seguindo tudo à risca:",
+          "=== PROMPT PRO FLOW / VEO — gera um clipe por vez, na ordem ===",
+          "São 4 clipes, um por cena, cada um em cena contínua de até 8s e sem cortes; cola um bloco por vez no Flow e junta na edição (duração final alvo: " + videoOpts.duracao + ").",
           "",
-          "PREMISSA",
-          c.premissa,
-          "Contexto: " + c.contextLabel + " · Ousadia: " + c.levelLabel,
+          clipe(1, "já no meio da situação da premissa: " + c.premissa + " Os dois encenam a situação, um deles sem graça.", c.hookSpoken),
           "",
-          "FORMATO",
-          "- Vertical 1080x1920, 24fps, entre 25 e 35 segundos.",
-          "- Um cenário por cena, sempre o cenário do contexto (" + c.contextLabel.toLowerCase() + "), cada lugar com cenário próprio — nada de só trocar a cor do fundo.",
+          clipe(2, "encena a primeira \u201cforma\u201d demonstrando a ação na tela (nada de só explicar), sem entregar dica de verdade — é encenação e constrangimento.", null),
           "",
-          "ESTILO VISUAL",
-          "- Humor 3D toy/diorama: bonecos 3D fofos e expressivos, cenário em miniatura caprichado, cores vivas, luz bonita.",
-          "- Os dois bonecos são amigos e a graça é o constrangimento: nada explícito, o duplo sentido fica só na sugestão. Os corpos nunca se atravessam.",
+          clipe(3, c.interruption + " Zoom rápido no susto, com som seco.", null),
           "",
-          "CÂMERA",
-          "- Começa perto da ação, já no meio da cena — nada de plano aberto distante. Fecha a cena perto também.",
-          "- Nunca vista de cima (top view). No close, só a cabeça gira.",
-          "- Zoom rápido no susto da interrupção, com som seco de punchline.",
+          clipe(4, "a terceira forma nunca aparece. Fecha perto, com o boneco olhando pra câmera, sem graça.", c.punchline),
           "",
-          "ROTEIRO CENA A CENA — a lista nunca é entregue",
-          "Cena 1 (0–3s) — Gancho duplo: texto grande na tela “" + written + "” e, ao mesmo tempo, a narração fala outra coisa: “" + c.hookSpoken + "” Escrito ≠ falado de propósito. Já encena os dois bonecos na situação da premissa.",
-          "Cena 2 — Forma 1: encena a primeira “forma” na tela, demonstrando a ação (nada de só explicar), mas sem entregar dica de verdade — é encenação e constrangimento.",
-          "Cena 3 — Forma 2 + interrupção: " + c.interruption,
-          "Cena 4 — Punchline: a forma 3 nunca aparece. O narrador acusa quem assistiu até o fim: “" + c.punchline + "” Fecha com o boneco olhando pra câmera, sem graça.",
-          "É a lista não entregue que gera o comentário “cadê o tutorial?” — não entrega a terceira forma de jeito nenhum.",
-          "",
-          "NARRAÇÃO",
-          "- Voz humanizada, com emoção e pausas naturais, ritmo de quem conta uma fofoca. Nada de voz robótica, nada acelerado.",
-          "- Usa exatamente as falas do roteiro acima, sem inventar linha nova.",
-          "- Música de fundo baixa; efeitos engraçados mais altos, principalmente no susto e na punchline.",
-          "",
-          "LEGENDAS",
-          "- Legenda acompanhando a narração, palavra a palavra, grande e legível.",
-          "- O gancho escrito fica grande na tela nos 3 primeiros segundos.",
-          "",
-          "BANNER CTA",
-          "- Banner “Quer as skills pra fazer vídeos assim? É só comentar SKILL” entrando em min(3s, 25% do vídeo), sem cobrir a ação.",
-          "",
-          "CAPA",
-          "- Um boneco grande do diorama na pose da cena principal, com letreiro chapado de frente (molde linguiça) escrito: “" + written + "”",
-          "",
-          "PRA POSTAR",
-          "- Linha de compartilhamento (texto na tela no final): “" + c.shareLine + "”",
-          "- Legenda pronta: " + c.caption,
-          "",
-          "ENTREGA",
-          "- Primeiro me manda os stills das cenas pra eu aprovar. Depois do ok, o vídeo final em 1080x1920."
+          "=== EDIÇÃO — orientação, NÃO colar no Flow ===",
+          "- Junta os 4 clipes na ordem; é a lista não entregue que gera o comentário \u201ccadê o tutorial?\u201d.",
+          videoOpts.texto === "com"
+            ? "- Confere a ortografia do texto gerado frame a frame; se sair letra torta, gera de novo sem texto e legenda na edição."
+            : "- Título/gancho escrito grande nos 3 primeiros segundos: \u201c" + written + "\u201d (escrito \u2260 falado de propósito).",
+          "- Legenda acompanhando a narração, palavra a palavra, grande e legível" + (videoOpts.texto === "com" ? " (se a gerada vier torta, refaz aqui)" : "") + ".",
+          "- Banner \u201cQuer as skills pra fazer vídeos assim? É só comentar SKILL\u201d entrando em min(3s, 25% do vídeo), sem cobrir a ação.",
+          "- Música de fundo baixa; efeitos engraçados mais altos no susto e na punchline.",
+          "- Capa: um boneco grande na pose da cena principal, letreiro chapado de frente escrito: \u201c" + written + "\u201d",
+          "- Linha de compartilhamento no final: \u201c" + c.shareLine + "\u201d",
+          "- Legenda pronta pra postar: " + c.caption
         ].join("\n");
       }
 
@@ -1171,8 +1227,8 @@
         $("prompt-text").textContent = humorPromptText();
         var s = selectedStyle();
         $("prompt-sub").textContent = s
-          ? "Pra colar no Muse e produzir no estilo " + s.n
-          : "Pra colar no Muse e produzir o vídeo dessa premissa";
+          ? "Um clipe por vez no Flow/Veo (ou no Muse), no estilo " + s.n
+          : "Um clipe por vez no Flow/Veo (ou no Muse)";
       }
 
       var toastTimer = null;
@@ -2314,11 +2370,22 @@
           ["Como o vídeo fecha ou entra em loop?", "Ex.: pose final, loop perfeito…"]
         ]
       };
+      /* escolhas universais que fecham o funil de qualquer estilo */
+      var FUNNEL_OPTS = [
+        { key: "texto", label: "Texto na tela: com ou sem?", ph: "Sem texto evita letra torta no Flow — legenda entra na edição",
+          chips: ["Sem texto (legenda na edição)", "Com texto"], def: "Sem texto (legenda na edição)" },
+        { key: "formato", label: "Qual formato do vídeo?", ph: "9:16 é o padrão de Reels/TikTok/Shorts",
+          chips: ["9:16 vertical", "16:9 horizontal", "1:1 quadrado"], def: "9:16 vertical" },
+        { key: "duracao", label: "Qual duração?", ph: "Cada clipe do Flow tem até 8s — vídeo maior gera clipe a clipe",
+          chips: ["8s · 1 clipe", "16s · 2 clipes", "24s · 3 clipes", "32s · 4 clipes"], def: "8s · 1 clipe" },
+        { key: "tom", label: "Qual tom do vídeo?", ph: "O clima da fala e da cena",
+          chips: ["Natural", "Engraçado", "Direto pra vender", "Emocional", "Tenso", "Calmo"], def: "Natural" }
+      ];
       function funnelFor(s) {
         var raw = FUNNELS[s.n] || FUNNEL_CATS[s.c] || FUNNEL_CATS["História"];
         return raw.map(function (q) {
           return { label: q[0], ph: q[1] || "", chips: q[2] || [] };
-        });
+        }).concat(FUNNEL_OPTS);
       }
 
       var styleState = {
@@ -2356,77 +2423,55 @@
 
       function stylePrompt(s) {
         var ctx = selectedStyleContext(s);
-        var lines = [
-          "Produz esse vídeo no estilo " + s.n + " pra mim, seguindo tudo à risca:",
+        var gen = [
+          "=== PROMPT PRO FLOW / VEO — cola esta parte no gerador ===",
+          formatoRule() + " " + duracaoRule(),
+          "Estilo: " + s.n + ". " + s.v,
+          "Tom " + videoOpts.tom.toLowerCase() + ". Personagens e vozes originais: nada de personagem, voz ou marca famosa copiada.",
           ""
         ];
+        var edicao = [];
         if (isHumorCombinable(s) && styleState.usePremise && state.current) {
           var c = state.current;
-          lines.push(
-            "TEMA — PREMISSA GERADA",
-            c.premissa,
-            "",
-            "FICHA DA PREMISSA",
-            "- Gancho escrito (tela, 0–3s): " + c.hookWritten.toUpperCase(),
-            "- Gancho falado (narração): " + c.hookSpoken,
-            "- Interrupção: " + c.interruption,
-            "- Punchline: " + c.punchline,
-            "- Compartilhamento: " + c.shareLine,
-            "- Legenda pronta: " + c.caption,
-            ""
+          gen.push(
+            "Cena: " + c.premissa,
+            "Fala do narrador, humanizada e com pausa natural, diz exatamente: \u201c" + c.hookSpoken + "\u201d e fecha com: \u201c" + c.punchline + "\u201d",
+            "Interrupção no meio: " + c.interruption
+          );
+          edicao.push(
+            "- Título/gancho escrito (0–3s): " + c.hookWritten.toUpperCase(),
+            "- Linha de compartilhamento no final: \u201c" + c.shareLine + "\u201d",
+            "- Legenda pronta pra postar: " + c.caption
           );
         } else if (isHumorCombinable(s)) {
           var temaLivre = $("humor-tema").value.trim();
-          lines.push(
-            "TEMA",
-            temaLivre || "[escreve aqui o tema do vídeo]",
-            ""
-          );
+          gen.push("Cena/tema: " + (temaLivre || "[escreve aqui o tema do vídeo]"));
         } else {
           var funnel = funnelFor(s);
           var answers = answersFor(styleState.selected);
-          lines.push("BRIEF DO VÍDEO — respostas do funil deste estilo");
-          funnel.forEach(function (q, i) {
+          gen.push("O que acontece (respostas do funil):");
+          funnel.slice(0, funnel.length - FUNNEL_OPTS.length).forEach(function (q, i) {
             var a = (answers[i] || "").trim();
-            lines.push("- " + q.label + " " + (a || "[preencher: " + q.ph.replace(/^Ex\.:\s*/, "") + "]"));
+            gen.push("- " + q.label + " " + (a || "[preencher: " + q.ph.replace(/^Ex\.:\s*/, "") + "]"));
           });
-          lines.push("");
         }
-        if (ctx) {
-          lines.push(
-            "CONTEXTO / CENÁRIO",
-            "- " + ctx.label + ": " + ctx.frase + ".",
-            "- O vídeo acontece nesse contexto: cenário, clima, figurino/props e referências visuais vêm daí. Adapta o tema a esse contexto; se o tema já trouxer cenário próprio, esse contexto complementa sem contradizer.",
-            ""
-          );
+        if (ctx) gen.push("Cenário/contexto: " + ctx.label + " — " + ctx.frase + ". Cenário, clima e figurino vêm daí.");
+        gen.push(
+          "Câmera: " + s.cam,
+          "Ação numa cena contínua, sem cortes estranhos nem troca de cenário no meio do clipe. Estrutura: " + s.r,
+          "Áudio: " + s.nar + " Fala sempre entre aspas no roteiro, em português brasileiro, humanizada, com emoção e pausas naturais; nada robótico, nada acelerado. Gancho já nos 2 primeiros segundos, sem abertura lenta nem logo no início."
+        );
+        if (/^UGC/.test(s.n)) {
+          gen.push("UGC: a pessoa fala direto pra câmera numa fala contínua e curta, como quem conta pra uma amiga — apresenta a dor, mostra o produto na mão e fecha com o CTA das respostas. Produto com embalagem limpa, sem rótulo legível.");
         }
-        return lines.concat([
-          "FORMATO",
-          "- Vertical 1080x1920, " + s.dur + ", pensado pra Reels/TikTok/Shorts (se o estilo for longo, 16:9 quando eu pedir).",
-          "- Um cenário por cena, cada lugar com cenário próprio — nada de só trocar a cor do fundo.",
-          "",
-          "ESTILO VISUAL",
-          "- " + s.v,
-          "- Personagens e vozes originais: nada de personagem, voz ou marca famosa copiada.",
-          "",
-          "CÂMERA",
-          "- " + s.cam,
-          "",
-          "ROTEIRO / ESTRUTURA",
-          "- " + s.r,
-          "- Gancho nos 2 primeiros segundos; nada de abertura lenta ou logo no início.",
-          "",
-          "NARRAÇÃO / ÁUDIO",
-          "- " + s.nar,
-          "- Voz humanizada com emoção e pausas naturais quando houver fala; nada robótico, nada acelerado.",
-          "",
-          "EDIÇÃO",
-          "- " + s.e,
-          "- Animação viva o tempo todo: nada parado, transições sem corte seco quando o estilo pede fluidez.",
-          "",
-          "ENTREGA",
-          "- Primeiro me manda os stills das cenas pra eu aprovar. Depois do ok, o vídeo final em 1080x1920, conferido frame a frame."
-        ]).join("\n");
+        gen.push(textoRule(null));
+        edicao.unshift("- Edição: " + s.e);
+        if (videoOpts.texto === "com") {
+          edicao.push("- Confere a ortografia do texto gerado frame a frame; se sair letra torta, gera de novo sem texto e legenda na edição.");
+        } else {
+          edicao.push("- Título/gancho e legenda palavra a palavra entram aqui na edição, grandes e legíveis.");
+        }
+        return gen.concat(["", "=== EDIÇÃO — orientação, NÃO colar no Flow ==="], edicao).join("\n");
       }
 
       /* prompt do modo humor: 3D toy com premissa usa o prompt completo da premissa;
@@ -2629,9 +2674,10 @@
         input.maxLength = 180;
         input.placeholder = q.ph;
         input.autocomplete = "off";
-        input.value = answers[step] || "";
+        input.value = answers[step] || q.def || "";
         input.addEventListener("input", function () {
           answers[step] = input.value;
+          if (q.key) applyOpt(q.key, input.value);
           syncFunnelPrompt();
           syncSuggestionState(card, input.value);
           syncFunnelProgress(funnel, answers, step);
@@ -2649,9 +2695,10 @@
             b.type = "button";
             b.className = "chip";
             b.textContent = chipText;
-            b.setAttribute("aria-pressed", (answers[step] || "") === chipText ? "true" : "false");
+            b.setAttribute("aria-pressed", (answers[step] || q.def || "") === chipText ? "true" : "false");
             b.addEventListener("click", function () {
               answers[step] = chipText;
+              if (q.key) applyOpt(q.key, chipText);
               input.value = chipText;
               syncFunnelPrompt();
               syncSuggestionState(card, chipText);
@@ -2849,11 +2896,11 @@
         if (state.current) copyText(premiseText(state.current), "Premissa copiada. Marcha produzir.");
       });
       function copyPrompt() {
-        if (state.current) copyText(humorPromptText(), "Prompt copiado. Cola no Muse e marcha.");
+        if (state.current) copyText(humorPromptText(), "Prompt copiado. Cola no Flow, um clipe por vez.");
       }
       function copyFunnelPrompt() {
         var s = selectedStyle();
-        if (s) copyText(stylePrompt(s), "Prompt do estilo copiado. Cola no Muse e marcha.");
+        if (s) copyText(stylePrompt(s), "Prompt copiado. Cola no Flow, um clipe por vez.");
       }
       $("funnel-copy-prompt").addEventListener("click", copyFunnelPrompt);
       $("funnel-prompt-copy").addEventListener("click", copyFunnelPrompt);
@@ -2870,6 +2917,12 @@
         $("humor-tema").focus({ preventScroll: true });
       });
       $("humor-tema").addEventListener("input", syncPrompt);
+      Array.prototype.forEach.call(document.querySelectorAll(".vo-chips .chip"), function (b) {
+        b.addEventListener("click", function () {
+          applyOpt(b.parentNode.getAttribute("data-opt"), b.getAttribute("data-val"));
+          syncPrompt(); syncFunnelPrompt();
+        });
+      });
       $("copy-prompt").addEventListener("click", copyPrompt);
       $("prompt-copy").addEventListener("click", copyPrompt);
       $("prompt-toggle").addEventListener("click", function () {
