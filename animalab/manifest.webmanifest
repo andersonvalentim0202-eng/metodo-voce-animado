@@ -1,0 +1,38 @@
+{
+  "background_color": "#12041f",
+  "description": "50 estilos de vídeo com IA, cada um com seu contexto, seu funil guiado e o prompt pronto pra produzir.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/animalab/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/animalab/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/animalab/icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "src": "/animalab/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Lab Prompt",
+  "orientation": "portrait",
+  "scope": "/animalab/",
+  "short_name": "Lab Prompt",
+  "start_url": "/animalab/",
+  "theme_color": "#12041f"
+}
