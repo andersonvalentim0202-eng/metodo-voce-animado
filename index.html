@@ -41,20 +41,51 @@ alt=""
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg); color:var(--text);
+  background:linear-gradient(160deg,#FFFFFF 0%,#FFF3E6 28%,#FFE3CC 52%,#FFF7EF 76%,#FFDDBE 100%);
+  background-size:220% 220%;
+  animation:bg-degrade 22s ease-in-out infinite;
+  color:var(--text);
   font-family:Inter,system-ui,-apple-system,sans-serif;
   font-size:17px; line-height:1.6;
   -webkit-font-smoothing:antialiased;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   overflow-x:hidden;
+  position:relative;
+}
+@keyframes bg-degrade{
+  0%{background-position:0% 0%}
+  50%{background-position:100% 100%}
+  100%{background-position:0% 0%}
+}
+body::before,body::after{
+  content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  filter:blur(70px);
+}
+body::before{
+  width:520px;height:520px;top:-160px;right:-140px;
+  background:radial-gradient(closest-side,rgba(255,122,0,.34),transparent 72%);
+  animation:brilho-laranja 9s ease-in-out infinite;
+}
+body::after{
+  width:460px;height:460px;bottom:-180px;left:-140px;
+  background:radial-gradient(closest-side,rgba(255,166,77,.30),transparent 72%);
+  animation:brilho-laranja 11s ease-in-out infinite reverse;
+}
+@keyframes brilho-laranja{
+  0%,100%{transform:scale(1);opacity:.75}
+  50%{transform:scale(1.18);opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  body,body::before,body::after{animation:none}
 }
 ::selection{background:var(--orange);color:#fff}
 button,[role="button"],select,summary,input{min-height:2rem}
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-section{padding:72px 0;position:relative}
-section.alt{background:var(--bg2)}
+section{padding:72px 0;position:relative;z-index:1}
+header,footer{position:relative;z-index:1}
+section.alt{background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
 section.orange{
   background:linear-gradient(180deg,#FF7A00 0%,#FF6200 55%,#F25400 100%);
   color:#fff;
