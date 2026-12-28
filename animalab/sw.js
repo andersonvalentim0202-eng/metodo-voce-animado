@@ -1,5 +1,5 @@
 /* Lab Prompt — service worker básico (PWA instalável) */
-const CACHE = 'labprompt-v9';
+const CACHE = 'labprompt-v10';
 const ASSETS = [
   '/animalab/',
   '/animalab/manifest.webmanifest',
@@ -12,7 +12,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
   );
 });
 
@@ -57,4 +57,9 @@ self.addEventListener('fetch', (event) => {
       return cached || network;
     })
   );
+});
+
+/* banner de nova versão: só ativa quando a pessoa toca em Atualizar */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

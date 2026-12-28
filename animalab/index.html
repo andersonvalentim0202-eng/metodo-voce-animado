@@ -690,6 +690,31 @@
       .install-close{flex:none;width:34px;height:34px;padding:0;font-size:15px;
         color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);
         border-radius:50%;cursor:pointer;transition:color .16s,background .16s}
+      /* top 5 (2026-12-28): tutorial Flow, personagem, Muse, kit, update */
+      .flow-steps,.kit-box,.personagem-box{margin-top:16px;padding:14px 16px;border:1px solid var(--line);
+        border-radius:16px;background:rgba(11,2,24,.45)}
+      .flow-steps h4,.kit-box h4,.personagem-box h4{margin:0 0 8px;font-size:13px;font-weight:800;
+        letter-spacing:.06em;text-transform:uppercase;color:var(--violet-soft)}
+      .flow-steps ol{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.65;font-weight:600}
+      .personagem-box{margin-top:22px}
+      .personagem-box p{margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.5;font-weight:600}
+      .kit-item{padding:10px 0;border-top:1px solid var(--line)}
+      .kit-item:first-of-type{border-top:0;padding-top:2px}
+      .kit-item span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+        text-transform:uppercase;color:#ffb27a;margin-bottom:4px}
+      .kit-item p{margin:0;color:#efe9ff;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+      .kit-copy{margin-top:8px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;
+        background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer}
+      .kit-copy:hover{border-color:var(--orange);color:#ffb27a}
+      .muse-copy{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important}
+      .update-banner{position:fixed;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px));
+        z-index:99995;max-width:480px;margin:0 auto;padding:13px 16px;border-radius:18px;
+        border:1px solid var(--line-strong);background:linear-gradient(160deg,rgba(58,22,102,.97),rgba(20,6,44,.98));
+        box-shadow:0 26px 56px -18px rgba(0,0,0,.75);font-family:"Manrope",system-ui,-apple-system,sans-serif;color:#f5f0ff}
+      .update-row{display:flex;align-items:center;gap:12px}
+      .update-text{flex:1;font-size:13.5px;font-weight:700;line-height:1.45}
+      .update-btn{flex:none;padding:11px 17px;font-size:13.5px;font-weight:800;color:#fff;border:0;border-radius:13px;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);cursor:pointer}
       .install-close:hover{color:#fff;background:rgba(255,255,255,.12)}
 
       @media (prefers-reduced-motion:reduce){
@@ -889,6 +914,9 @@
             <p class="prompt-text" id="prompt-text"></p>
             <div class="clip-copy-row" id="prompt-clips"></div>
             <p class="edit-note" id="prompt-edit-note"></p>
+            <div class="flow-steps" id="prompt-tutorial"></div>
+            <div class="kit-box" id="prompt-kit"></div>
+            <button class="prompt-copy muse-copy" id="prompt-copy-muse" type="button">Copiar pro Muse</button>
             <button class="prompt-copy" id="prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar prompt
@@ -916,6 +944,8 @@
         </div>
         <div class="funnel-card" id="funnel-card"></div>
 
+        <div class="personagem-box" id="personagem-box" hidden></div>
+
         <div class="funnel-prompt" id="funnel-prompt">
           <div class="funnel-prompt-head">
             <h3 id="funnel-prompt-title">Prompt pronto</h3>
@@ -928,6 +958,9 @@
             <p class="prompt-text" id="funnel-prompt-text"></p>
             <div class="clip-copy-row" id="funnel-prompt-clips"></div>
             <p class="edit-note" id="funnel-edit-note"></p>
+            <div class="flow-steps" id="funnel-tutorial"></div>
+            <div class="kit-box" id="funnel-kit"></div>
+            <button class="prompt-copy muse-copy" id="funnel-copy-muse" type="button">Copiar pro Muse</button>
             <button class="prompt-copy" id="funnel-prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar prompt
@@ -1012,6 +1045,10 @@
           <p class="prompt-text" id="img-prompt-text"></p>
         </div>
         <p class="edit-note" id="img-edit-note"></p>
+        <div class="flow-steps"><h4>Como usar</h4><ol>
+          <li>Copia o prompt e cola no gerador de imagem (Flow/Imagen, ChatGPT ou outro).</li>
+          <li>Confere o resultado — se tiver texto, revisa a ortografia antes de postar.</li>
+        </ol></div>
       </section>
 
       <footer>
@@ -1024,6 +1061,12 @@
     </main>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="update-banner" id="update-banner" hidden>
+      <div class="update-row">
+        <div class="update-text">Nova versão do Lab Prompt disponível.</div>
+        <button class="update-btn" id="update-btn" type="button">Atualizar</button>
+      </div>
+    </div>
 
     <script>
       "use strict";
@@ -1517,6 +1560,9 @@
         $("prompt-text").textContent = parts.prompt;
         renderClipButtons("prompt-clips", parts.clips);
         renderEditNote("prompt-edit-note", parts.note);
+        lastHumorParts = parts;
+        renderTutorial("prompt-tutorial", parts.tutorial);
+        renderKit("prompt-kit", parts.kit);
         var s = selectedStyle();
         $("prompt-sub").textContent = s
           ? "Um clipe por vez no Flow/Veo (ou no Muse), no estilo " + s.n
@@ -2775,6 +2821,7 @@
 
       var styleState = {
         cat: "Todas", q: "", selected: -1, step: 0, answers: {}, usePremise: true,
+        personagem: { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" },
         /* contexto escolhido por categoria ("" = sem contexto, só o tema) */
         contextByCat: {
           "Humor": contextById(state.contextId).label,
@@ -3176,6 +3223,174 @@
         el.appendChild(strong);
         el.appendChild(document.createTextNode(note));
       }
+
+      /* ===== top 5 (2026-12-28): personagem, tutorial, Muse, kit ===== */
+      function hasPersonStyle(s) {
+        if (!s) return false;
+        if (s.c === "Produto/Venda") return !/macro|motion tipografico/.test(normText(s.n));
+        return /anime|novelinha|personagem recorrente|infantil|esquete|meme story|pov primeira pessoa|cyberpunk|clipe musical|lo-fi|trailer fake|vintage/.test(normText(s.n));
+      }
+      function personagemDesc() {
+        var pg = styleState.personagem;
+        if (!pg || pg.genero === "padrao") return "";
+        var homem = pg.genero === "homem";
+        var apar = {
+          "natural": homem ? "aparência natural brasileira" : "aparência natural brasileira, maquiagem leve",
+          "olho-azul": homem ? "branco, olhos azuis, cabelo castanho escuro bem cortado, barba curta bem aparada"
+                             : "branca, olhos azuis, cabelo castanho longo ondulado, maquiagem leve",
+          "moreno": homem ? "moreno, olhos castanhos, cabelo preto curto, barba aparada"
+                          : "morena, olhos castanhos, cabelo preto longo, maquiagem leve",
+          "negro": homem ? "negro, cabelo crespo curto, barba aparada, sorriso marcante"
+                         : "negra, cabelo cacheado volumoso, maquiagem leve, sorriso marcante",
+          "loiro": homem ? "branco, cabelo loiro bem cortado, olhos verdes, barba curta aparada"
+                         : "branca, cabelo loiro longo, olhos verdes, maquiagem leve"
+        }[pg.aparencia] || "aparência natural brasileira";
+        var roupa = {
+          "padrao": "roupa simples sem logo",
+          "preta": "camiseta preta simples sem logo",
+          "branca": "camiseta branca simples sem logo",
+          "casual": "look casual arrumado, sem logo",
+          "social": "roupa social elegante, sem logo",
+          "moletom": "moletom simples sem logo"
+        }[pg.roupa] || "roupa simples sem logo";
+        return (homem ? "homem brasileiro" : "mulher brasileira") + " de uns " + pg.idade + " anos, " + apar + ", " + roupa;
+      }
+      function renderPersonagemBox() {
+        var box = $("personagem-box");
+        if (!box) return;
+        var s = selectedStyle();
+        if (!s || !hasPersonStyle(s)) { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        var pg = styleState.personagem;
+        box.innerHTML = "";
+        var h4 = document.createElement("h4"); h4.textContent = "Personagem"; box.appendChild(h4);
+        var sub = document.createElement("p");
+        sub.textContent = "Quem aparece em cena — a escolha vale pra todos os clipes e trava a voz junto.";
+        box.appendChild(sub);
+        function row(label, key, opts) {
+          var g = document.createElement("div"); g.className = "vo-group";
+          var sp = document.createElement("span"); sp.textContent = label; g.appendChild(sp);
+          var chips = document.createElement("div"); chips.className = "vo-chips";
+          opts.forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "chip"; b.textContent = o[1];
+            b.setAttribute("aria-pressed", pg[key] === o[0] ? "true" : "false");
+            b.addEventListener("click", function () {
+              pg[key] = o[0];
+              renderPersonagemBox();
+              syncFunnelPrompt();
+            });
+            chips.appendChild(b);
+          });
+          g.appendChild(chips); box.appendChild(g);
+        }
+        row("Quem é", "genero", [["padrao", "Padrão do estilo"], ["homem", "Homem"], ["mulher", "Mulher"]]);
+        if (pg.genero !== "padrao") {
+          var homem = pg.genero === "homem";
+          row("Idade", "idade", [["20", "20 anos"], ["30", "30 anos"], ["40", "40 anos"]]);
+          row("Aparência", "aparencia", [
+            ["natural", "Natural"],
+            ["olho-azul", homem ? "Bonitão, olho azul" : "Bonita, olho azul"],
+            ["moreno", homem ? "Moreno" : "Morena"],
+            ["negro", homem ? "Negro" : "Negra"],
+            ["loiro", homem ? "Loiro" : "Loira"]
+          ]);
+          row("Roupa", "roupa", [
+            ["padrao", "Simples"], ["preta", "Camiseta preta"], ["branca", "Camiseta branca"],
+            ["casual", "Casual arrumado"], ["social", "Social"], ["moletom", "Moletom"]
+          ]);
+        }
+      }
+      function tutorialSteps(clipes) {
+        if (clipes <= 1) return [
+          "Copia o prompt e gera no Flow (Veo, vertical 9:16).",
+          "Baixa o vídeo e coloca título e legenda na edição."
+        ];
+        var steps = [
+          "Copia o Clipe 1 e gera no Flow (Veo, vertical 9:16).",
+          "Copia o Clipe 2 e usa um frame do Clipe 1 como referência/ingrediente, pra manter o mesmo personagem e a mesma roupa."
+        ];
+        if (clipes > 2) steps.push("Repete pros próximos clipes, sempre com um frame do Clipe 1 como referência.");
+        steps.push("Emenda os clipes na ordem e coloca título e legenda na edição.");
+        return steps;
+      }
+      function renderTutorial(id, steps) {
+        var box = $(id);
+        if (!box) return;
+        box.innerHTML = "";
+        var h4 = document.createElement("h4"); h4.textContent = "Como gerar no Flow"; box.appendChild(h4);
+        var ol = document.createElement("ol");
+        (steps || []).forEach(function (st) {
+          var li = document.createElement("li"); li.textContent = st; ol.appendChild(li);
+        });
+        box.appendChild(ol);
+      }
+      function kitDePostagem(s, filled, headline, cta, falas, pessoa, cena) {
+        var titulo = headline ? capFirst(trimWords(cleanAns(headline), 9))
+          : falas && falas[0] ? capFirst(trimWords(cleanAns(falas[0].split(/[.!?,]| porque /)[0]), 9))
+          : capFirst(trimWords(cleanAns(filled[0]), 9));
+        if (!titulo) titulo = "Olha isso até o fim";
+        var tags = {
+          "Humor": "#humor #videoia #animacao3d #reels",
+          "História": "#historia #videoia #narrativa #reels",
+          "Produto/Venda": "#achadinhos #videoia #dica #reels",
+          "Educativo": "#curiosidade #aprenda #videoia #reels",
+          "Estético": "#aesthetic #videoia #loop #reels"
+        }[s.c] || "#videoia #reels";
+        var chamada = cta ? ctaFalado(cta) + "."
+          : s.c === "Humor" ? "Manda pra quem vai se identificar."
+          : "Salva pra ver depois e manda pra quem precisa ver isso.";
+        var legenda = titulo + "\n" + chamada + "\n" + tags;
+        var capa = "Crie uma imagem vertical 9:16: " + trimWords(pessoa, 16) +
+          " em " + trimWords(cena.split(",")[0], 12) +
+          ", expressão forte olhando pra câmera, contraste alto, cores vivas, espaço limpo no topo. " +
+          "Texto exato no topo: \u201c" + trimWords(titulo, 5).toUpperCase() +
+          "\u201d em letras grandes, grossas e legíveis, nenhum outro texto na imagem.";
+        return { titulo: titulo, legenda: legenda, capa: capa };
+      }
+      function renderKit(id, kit) {
+        var box = $(id);
+        if (!box || !kit) return;
+        box.innerHTML = "";
+        var h4 = document.createElement("h4"); h4.textContent = "Kit de postagem"; box.appendChild(h4);
+        [["Título do vídeo", kit.titulo], ["Legenda do post", kit.legenda], ["Prompt de capa", kit.capa]]
+          .forEach(function (item) {
+            var div = document.createElement("div"); div.className = "kit-item";
+            var sp = document.createElement("span"); sp.textContent = item[0]; div.appendChild(sp);
+            var p = document.createElement("p"); p.textContent = item[1]; div.appendChild(p);
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "kit-copy"; b.textContent = "Copiar";
+            b.addEventListener("click", function () { copyText(item[1], item[0] + " copiado."); });
+            div.appendChild(b); box.appendChild(div);
+          });
+        var all = document.createElement("button");
+        all.type = "button"; all.className = "kit-copy"; all.textContent = "Copiar kit inteiro";
+        all.addEventListener("click", function () {
+          copyText("TÍTULO: " + kit.titulo + "\n\nLEGENDA:\n" + kit.legenda + "\n\nCAPA:\n" + kit.capa,
+            "Kit de postagem copiado.");
+        });
+        box.appendChild(all);
+      }
+      function musePrompt(s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit) {
+        var lines = [
+          "Produz um vídeo vertical 1080x1920 no estilo " + s.n + ".",
+          "Visual: " + visual + ". Tom " + videoOpts.tom.toLowerCase() + ".",
+          "Cenário: " + cena + ".",
+          rotuloPessoa + ": " + pessoa + " (mesma aparência e mesma roupa em todas as cenas).",
+          "Câmera: " + camera + ".",
+          "Roteiro por cena:"
+        ];
+        acoes.forEach(function (acao, i) {
+          lines.push("Cena " + (i + 1) + ": " + acao + ". " +
+            (falas ? "Fala exata, somente isto: \u201c" + falas[i] + "\u201d"
+                   : "Sem fala: só som ambiente, SFX e música do estilo."));
+        });
+        lines.push("Edição: legenda palavra a palavra, título grande nos 3s iniciais: \u201c" +
+          kit.titulo.toUpperCase() + "\u201d. Capa vertical com o personagem em destaque e o título legível.");
+        lines.push("Sem texto gerado dentro das cenas; título e legenda entram na edição. Entrega o vídeo pronto.");
+        return lines.join("\n");
+      }
+      var lastFunnelParts = null, lastHumorParts = null;
       function stylePromptParts(s) {
         var ctx = selectedStyleContext(s);
         var funnel = funnelFor(s);
@@ -3208,6 +3423,18 @@
             : defaultAnswer(s, { label: "Quem é o personagem?", ph: "" }, ctx);
           rotuloPessoa = "Personagem";
         }
+        var persDesc = hasPersonStyle(s) ? personagemDesc() : "";
+        if (persDesc) {
+          if (st) {
+            pessoa = persDesc + ", original";
+            var pron = styleState.personagem.genero === "mulher" ? "dela" : "dele";
+            ["acao", "acao1", "acaoProva", "acaoFim"].forEach(function (k) {
+              if (st[k]) st[k] = st[k].replace(/\bdela\b/g, pron);
+            });
+          } else if (rotuloPessoa === "Personagem") {
+            pessoa = persDesc + "; papel na história: " + trimWords(pessoa, 12);
+          }
+        }
         var visual = trimWords(cleanDirection(s.v).split(". ")[0].replace(/\.$/, ""), 18);
         var camera = trimWords(cleanDirection(s.cam).split(";")[0].replace(/\.$/, ""), 14);
         var continuo = !/corte/i.test(s.cam.replace(/sem cortes[^.;]*/gi, ""));
@@ -3226,7 +3453,7 @@
           } else {
             lines.push("Vídeo " + videoOpts.formato + ", clipe de 8s" + (continuo ? ", plano contínuo sem cortes" : "") +
               ", mesmo visual do clipe 1. Tom " + videoOpts.tom.toLowerCase() + ".");
-            lines.push("Cena: " + cena.split(",")[0] + ". " + rotuloPessoa + ": " + trimWords(pessoa, 9) + ".");
+            lines.push("Cena: " + cena.split(",")[0] + ". " + rotuloPessoa + ": " + trimWords(pessoa, 14) + ".");
           }
           lines.push("Ação: " + acoes[i] + ".");
           lines.push("Câmera: " + camera + ".");
@@ -3251,10 +3478,14 @@
               falas ? "; título/gancho grande nos 3s iniciais." : ".");
           note = note.charAt(0).toLowerCase() + note.slice(1);
         }
+        var kit = kitDePostagem(s, filled, headline, cta, falas, pessoa, cena);
         return {
           prompt: blocks.join("\n\n"),
           note: note,
-          clips: clipTexts
+          clips: clipTexts,
+          tutorial: tutorialSteps(clipes),
+          kit: kit,
+          muse: musePrompt(s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit)
         };
       }
       function stylePrompt(s) { return stylePromptParts(s).prompt; }
@@ -3273,6 +3504,9 @@
         $("funnel-prompt-text").textContent = parts.prompt;
         renderClipButtons("funnel-prompt-clips", parts.clips);
         renderEditNote("funnel-edit-note", parts.note);
+        lastFunnelParts = parts;
+        renderTutorial("funnel-tutorial", parts.tutorial);
+        renderKit("funnel-kit", parts.kit);
       }
 
       /* ---------- topo universal: estilo + contexto ---------- */
@@ -3396,6 +3630,7 @@
           $("funnel-sub").textContent =
             "Responde as perguntas desse formato, uma de cada vez — o prompt aqui embaixo nasce das tuas respostas e do contexto escolhido lá em cima.";
           renderFunnel();
+          renderPersonagemBox();
           syncFunnelPrompt();
         }
         renderStyleCards();
@@ -3678,6 +3913,12 @@
         if (s) copyText(stylePrompt(s), "Prompt copiado. Cola no Flow, um clipe por vez.");
       }
       $("funnel-copy-prompt").addEventListener("click", copyFunnelPrompt);
+      $("funnel-copy-muse").addEventListener("click", function () {
+        if (lastFunnelParts) copyText(lastFunnelParts.muse, "Prompt pro Muse copiado. Cola no Muse.");
+      });
+      $("prompt-copy-muse").addEventListener("click", function () {
+        if (lastHumorParts) copyText(lastHumorParts.muse, "Prompt pro Muse copiado. Cola no Muse.");
+      });
       $("funnel-prompt-copy").addEventListener("click", copyFunnelPrompt);
       function setTemaMode(usePremise) {
         styleState.usePremise = usePremise;
@@ -3915,7 +4156,36 @@
 <script>
 (function(){
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('/animalab/sw.js',{scope:'/animalab/'}).catch(function(){});});
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('/animalab/sw.js',{scope:'/animalab/'}).then(function(reg){
+        var banner=document.getElementById('update-banner');
+        var btn=document.getElementById('update-btn');
+        var waiting=null, reloading=false;
+        function show(worker){
+          if(!worker || !navigator.serviceWorker.controller) return;
+          waiting=worker;
+          if(banner) banner.hidden=false;
+        }
+        if(reg.waiting) show(reg.waiting);
+        reg.addEventListener('updatefound',function(){
+          var nw=reg.installing;
+          if(!nw) return;
+          nw.addEventListener('statechange',function(){
+            if(nw.state==='installed') show(reg.waiting || nw);
+          });
+        });
+        if(btn) btn.addEventListener('click',function(){
+          if(waiting) waiting.postMessage({type:'SKIP_WAITING'});
+          else if(reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'});
+        });
+        navigator.serviceWorker.addEventListener('controllerchange',function(){
+          if(reloading) return;
+          reloading=true;
+          window.location.reload();
+        });
+        if(reg.update) reg.update().catch(function(){});
+      }).catch(function(){});
+    });
   }
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if(standalone) return;
