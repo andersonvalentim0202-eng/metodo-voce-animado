@@ -860,8 +860,9 @@
             <button class="chip" type="button" data-val="16:9 horizontal" aria-pressed="false">16:9 horizontal</button>
             <button class="chip" type="button" data-val="1:1 quadrado" aria-pressed="false">1:1 quadrado</button>
           </div></div>
-          <div class="vo-group"><span>Duração</span><div class="vo-chips" data-opt="duracao">
-            <button class="chip" type="button" data-val="8s · 1 clipe" aria-pressed="true">8s · 1 clipe</button>
+          <div class="vo-group"><span>Duração · sem limite = o tempo se adapta ao roteiro</span><div class="vo-chips" data-opt="duracao">
+            <button class="chip" type="button" data-val="Sem limite · automático" aria-pressed="true">Sem limite · automático</button>
+            <button class="chip" type="button" data-val="8s · 1 clipe" aria-pressed="false">8s · 1 clipe</button>
             <button class="chip" type="button" data-val="16s · 2 clipes" aria-pressed="false">16s · 2 clipes</button>
             <button class="chip" type="button" data-val="24s · 3 clipes" aria-pressed="false">24s · 3 clipes</button>
             <button class="chip" type="button" data-val="32s · 4 clipes" aria-pressed="false">32s · 4 clipes</button>
@@ -1436,7 +1437,7 @@
       }
 
       /* opções universais do vídeo (funil completo): texto, formato, duração, tom */
-      var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "8s · 1 clipe", tom: "Natural" };
+      var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "Sem limite · automático", tom: "Natural" };
       function applyOpt(key, val) {
         if (!key || !val) return;
         if (key === "texto") videoOpts.texto = /^com/i.test(val) ? "com" : "sem";
@@ -1457,6 +1458,7 @@
         return "Formato " + videoOpts.formato + (videoOpts.formato.indexOf("9:16") === 0 ? " (1080x1920)" : videoOpts.formato.indexOf("16:9") === 0 ? " (1920x1080)" : " (1080x1080)") + ".";
       }
       function duracaoRule() {
+        if (/sem limite/i.test(videoOpts.duracao || "")) return "Sem duração total pré-fixada: o tempo se adapta ao roteiro, um clipe por vez.";
         var n = parseInt(videoOpts.duracao, 10) || 8;
         var clipes = Math.max(1, Math.round(n / 8));
         return clipes === 1
@@ -2720,8 +2722,8 @@
           chips: ["Sem texto (legenda na edição)", "Com texto"], def: "Sem texto (legenda na edição)" },
         { key: "formato", label: "Qual formato do vídeo?", ph: "9:16 é o padrão de Reels/TikTok/Shorts",
           chips: ["9:16 vertical", "16:9 horizontal", "1:1 quadrado"], def: "9:16 vertical" },
-        { key: "duracao", label: "Qual duração?", ph: "Cada clipe do Flow tem até 8s — vídeo maior gera clipe a clipe",
-          chips: ["8s · 1 clipe", "16s · 2 clipes", "24s · 3 clipes", "32s · 4 clipes"], def: "8s · 1 clipe" },
+        { key: "duracao", label: "Duração do vídeo?", ph: "Sem limite: o tempo se adapta ao roteiro e você só gera — cada bloco é um clipe de até 8s no Flow",
+          chips: ["Sem limite · automático", "8s · 1 clipe", "16s · 2 clipes", "24s · 3 clipes", "32s · 4 clipes"], def: "Sem limite · automático" },
         { key: "tom", label: "Qual tom do vídeo?", ph: "O clima da fala e da cena",
           chips: ["Natural", "Engraçado", "Direto pra vender", "Emocional", "Tenso", "Calmo"], def: "Natural" }
       ];
@@ -2935,6 +2937,41 @@
       function styleHasSpeech(s) {
         if (/frase única/.test(s.nar)) return true;
         return !/sem fala|sem narração|nenhuma fala|pouca fala ou nenhuma/i.test(s.nar);
+      }
+      /* sem limite (2026-12-28): quem manda no tempo é o roteiro/fala —
+         o app decide os blocos pela estrutura, sem duração total no prompt */
+      function semLimiteDuracao() {
+        return /sem limite/i.test(videoOpts.duracao || "");
+      }
+      function autoClipes(s) {
+        if (!styleHasSpeech(s)) return 1;
+        if (s.c === "Produto/Venda") return 2; /* gancho+produto -> prova/CTA */
+        if (s.c === "Estético") return 1; /* frase única/loop */
+        return 3; /* Humor/História: situação -> escalada -> punchline; Educativo: pergunta -> exemplo -> conclusão */
+      }
+      /* trava de voz: mesma descrição em todos os blocos, pra voz não trocar entre clipes */
+      function voiceLock(s, pessoa, rotuloPessoa) {
+        var idade = ((pessoa || "").match(/(\d+)\s*anos/) || [])[1];
+        var timbre = /grave/.test(s.nar) ? "timbre grave"
+          : /calma|calorosa|suave/.test(s.nar) ? "timbre médio e caloroso" : "timbre médio";
+        if (/multi-personagem/.test(s.n)) {
+          return "mesmas vozes em todos os clipes: vozes contrastantes por personagem, sotaque pt-BR natural";
+        }
+        if (/objeto falante/.test(s.n)) {
+          return "mesma voz em todos os clipes: voz do objeto, timbre médio e expressivo, sotaque pt-BR natural";
+        }
+        var quem;
+        if (/\bmulher\b|\bfeminina\b/.test(pessoa || "")) {
+          quem = "voz feminina brasileira" + (idade ? " de uns " + idade + " anos" : "");
+        } else if (/\bhomem\b|\bmasculina\b/.test(pessoa || "")) {
+          quem = "voz masculina brasileira" + (idade ? " de uns " + idade + " anos" : "");
+        } else if (rotuloPessoa === "Personagem" && !/narrador|narração|narrada|contação/.test(s.nar)) {
+          quem = "voz brasileira" + (idade ? " de uns " + idade + " anos" : " adulta");
+        } else {
+          quem = "voz de narrador brasileiro de uns 35 anos";
+          if (timbre === "timbre médio") timbre = "timbre médio-grave";
+        }
+        return "mesma voz em todos os clipes: " + quem + ", " + timbre + ", sotaque pt-BR natural";
       }
       /* ===== rodada 2 (2026-12-28): prompt enxuto, um bloco por clipe,
          fala falada por clipe — só informações necessárias ===== */
@@ -3151,7 +3188,9 @@
         var cta = null;
         questions.forEach(function (q, i) { if (/cta|end card/i.test(q.label)) cta = filled[i]; });
         var headline = s.p ? humorHeadline(s, answers, true) : "";
-        var clipes = Math.max(1, Math.round((parseInt(videoOpts.duracao, 10) || 8) / 8));
+        var autoDur = semLimiteDuracao();
+        var clipes = autoDur ? autoClipes(s)
+          : Math.max(1, Math.round((parseInt(videoOpts.duracao, 10) || 8) / 8));
         var st = s.c === "Produto/Venda" ? productStaging(s, filled[0], filled[2], ctx) : null;
         var cena, pessoa, rotuloPessoa;
         if (st) {
@@ -3174,6 +3213,7 @@
         var continuo = !/corte/i.test(s.cam.replace(/sem cortes[^.;]*/gi, ""));
         var narCurto = trimWords(cleanDirection(s.nar).split(";")[0].replace(/\.$/, ""), 7).toLowerCase();
         var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, answers, clipes, st) : null;
+        var voz = (falas && clipes > 1) ? voiceLock(s, pessoa, rotuloPessoa) : null;
         var acoes = actionBeats(s, filled, answers, clipes, st);
         var blocks = [];
         var clipTexts = [];
@@ -3191,12 +3231,12 @@
           lines.push("Ação: " + acoes[i] + ".");
           lines.push("Câmera: " + camera + ".");
           lines.push(falas
-            ? "Fala exata, somente isto (" + narCurto + ", pt-BR natural): \u201c" + falas[i] + "\u201d"
+            ? "Fala exata, somente isto (" + narCurto + (voz ? "; " + voz : ", pt-BR natural") + "): \u201c" + falas[i] + "\u201d"
             : "Sem fala: só som ambiente, SFX e música do estilo.");
           lines.push(textoRule(i === 0 ? headline || null : null, i > 0));
           clipTexts.push(lines.join("\n"));
           blocks.push((clipes > 1
-            ? "CLIPE " + (i + 1) + " (8s)" + (i > 0 ? " — mesmo personagem, roupa e cenário" : "") + "\n"
+            ? "CLIPE " + (i + 1) + (autoDur ? "" : " (8s)") + (i > 0 ? " — mesmo personagem, roupa e cenário" : "") + "\n"
             : "") + lines.join("\n"));
         }
         var note;
@@ -3328,6 +3368,11 @@
         styleState.selected = i;
         styleState.step = 0;
         var s = selectedStyle();
+        if (s) {
+          var durIdx = funnelFor(s).findIndex(function (q) { return q.key === "duracao"; });
+          var durAns = durIdx >= 0 ? (answersFor(i)[durIdx] || "").trim() : "";
+          applyOpt("duracao", durAns || "Sem limite · automático");
+        }
         $("top-style-select").value = String(i);
         populateTopContext();
         $("quick-picks").hidden = !!s;
