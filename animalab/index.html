@@ -227,6 +227,14 @@
       }
       .prompt-copy:hover{text-decoration:underline;text-underline-offset:3px}
       .prompt-copy svg{width:16px;height:16px}
+      .clip-copy-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+      .clip-copy-btn{padding:9px 15px;border:1px solid var(--line);border-radius:999px;
+        background:var(--surface-2);color:var(--text);font-size:13.5px;font-weight:700;
+        transition:border-color .15s,transform .15s}
+      .clip-copy-btn:hover{border-color:var(--orange);color:var(--orange-dark);transform:translateY(-1px)}
+      .edit-note{margin:16px 0 0;padding:12px 15px;border:1px dashed var(--line);
+        border-radius:14px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+      .edit-note strong{color:var(--orange-dark)}
 
       .formula-line{margin:28px 2px 0;font-size:14px;line-height:1.65;color:var(--muted)}
       .formula-line strong{color:var(--text)}
@@ -878,6 +886,8 @@
           </button>
           <div class="prompt-panel" id="prompt-panel" hidden>
             <p class="prompt-text" id="prompt-text"></p>
+            <div class="clip-copy-row" id="prompt-clips"></div>
+            <p class="edit-note" id="prompt-edit-note"></p>
             <button class="prompt-copy" id="prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar prompt
@@ -915,6 +925,8 @@
           </div>
           <div class="prompt-panel">
             <p class="prompt-text" id="funnel-prompt-text"></p>
+            <div class="clip-copy-row" id="funnel-prompt-clips"></div>
+            <p class="edit-note" id="funnel-edit-note"></p>
             <button class="prompt-copy" id="funnel-prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar prompt
@@ -998,7 +1010,7 @@
         <div class="prompt-panel" style="margin-top:12px">
           <p class="prompt-text" id="img-prompt-text"></p>
         </div>
-        <p class="formula-line">Dica: sem texto sai limpo e o título entra na edição — gerador de imagem ainda erra letra em texto longo.</p>
+        <p class="edit-note" id="img-edit-note"></p>
       </section>
 
       <footer>
@@ -1439,7 +1451,7 @@
           return "Texto na tela: título grande no topo" + (titulo ? " escrito exatamente \u201c" + titulo + "\u201d" : " resumindo o gancho") +
             " + legenda curta da fala, fonte simples, ortografia perfeita. Nenhum outro texto, logo ou marca d'água.";
         }
-        return "Sem texto na imagem — título e legenda só na edição.";
+        return "Sem texto na imagem.";
       }
       function formatoRule() {
         return "Formato " + videoOpts.formato + (videoOpts.formato.indexOf("9:16") === 0 ? " (1080x1920)" : videoOpts.formato.indexOf("16:9") === 0 ? " (1920x1080)" : " (1080x1080)") + ".";
@@ -1477,7 +1489,7 @@
           "no close só a cabeça gira. Constrangimento e duplo sentido só na sugestão, nada explícito, corpos nunca se atravessam. " +
           "Tom " + videoOpts.tom.toLowerCase() + ".";
         function clipe(n, acao, fala) {
-          return "CLIPE " + n + " DE 4 — cola só este bloco no Flow:\n" +
+          return "CLIPE " + n + " DE 4 (8s):\n" +
             formatoRule() + " Cena única e contínua, sem cortes, sem troca de cenário. " + base + "\n" +
             "Ação: " + acao + "\n" +
             (fala
@@ -1486,27 +1498,23 @@
             textoRule(n === 1 ? written : null, n > 1);
         }
         return [
-          "=== PROMPT PRO FLOW / VEO — um bloco por vez (4 clipes) ===",
-          "",
           clipe(1, "já no meio da situação da premissa: " + c.premissa + " Os dois encenam a situação, um deles sem graça.", c.hookSpoken),
           "",
           clipe(2, "encena a primeira \u201cforma\u201d demonstrando a ação na tela (nada de só explicar), sem entregar dica de verdade — é encenação e constrangimento.", null),
           "",
           clipe(3, c.interruption + " Zoom rápido no susto, com som seco.", null),
           "",
-          clipe(4, "a terceira forma nunca aparece. Fecha perto, com o boneco olhando pra câmera, sem graça.", c.punchline),
-          "",
-          "=== EDIÇÃO — não colar no Flow ===",
-          "- Edição: junta os 4 clipes na ordem, legenda palavra a palavra" +
-            (videoOpts.texto === "com" ? ", confere a ortografia do texto gerado" : ", título/gancho grande 0–3s: \u201c" + written + "\u201d") +
-            "; banner SKILL aos 3s, música baixa, SFX secos no susto/punchline.",
-          "- Capa: boneco grande + letreiro de frente \u201c" + written + "\u201d. Final: \u201c" + c.shareLine + "\u201d. Legenda do post: " + c.caption
+          clipe(4, "a terceira forma nunca aparece. Fecha perto, com o boneco olhando pra câmera, sem graça.", c.punchline)
         ].join("\n");
       }
 
       function syncPrompt() {
         if (!state.current) return;
-        $("prompt-text").textContent = humorPromptText();
+        var s0 = selectedStyle();
+        var parts = s0 ? stylePromptParts(s0) : { prompt: "", note: "", clips: [] };
+        $("prompt-text").textContent = parts.prompt;
+        renderClipButtons("prompt-clips", parts.clips);
+        renderEditNote("prompt-edit-note", parts.note);
         var s = selectedStyle();
         $("prompt-sub").textContent = s
           ? "Um clipe por vez no Flow/Veo (ou no Muse), no estilo " + s.n
@@ -3105,7 +3113,33 @@
         });
       }
 
-      function stylePrompt(s) {
+      function renderClipButtons(containerId, clips) {
+        var box = $(containerId);
+        if (!box) return;
+        box.innerHTML = "";
+        (clips || []).forEach(function (clip, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "clip-copy-btn";
+          b.textContent = "Copiar clipe " + (i + 1);
+          b.addEventListener("click", function () {
+            copyText(clip, "Clipe " + (i + 1) + " copiado. Cola no Flow.");
+          });
+          box.appendChild(b);
+        });
+      }
+      function renderEditNote(id, note) {
+        var el = $(id);
+        if (!el) return;
+        el.innerHTML = "";
+        if (!note) { el.hidden = true; return; }
+        el.hidden = false;
+        var strong = document.createElement("strong");
+        strong.textContent = "Na edição (não vai no prompt): ";
+        el.appendChild(strong);
+        el.appendChild(document.createTextNode(note));
+      }
+      function stylePromptParts(s) {
         var ctx = selectedStyleContext(s);
         var funnel = funnelFor(s);
         var answers = answersFor(styleState.selected);
@@ -3142,9 +3176,9 @@
         var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, answers, clipes, st) : null;
         var acoes = actionBeats(s, filled, answers, clipes, st);
         var blocks = [];
+        var clipTexts = [];
         for (var i = 0; i < clipes; i++) {
           var lines = [];
-          if (clipes > 1) lines.push("CLIPE " + (i + 1) + " (8s) — cola este no Flow" + (i > 0 ? ", mesmo personagem, roupa e cenário" : ""));
           if (i === 0) {
             lines.push("Vídeo " + videoOpts.formato + ", clipe de 8s" + (continuo ? ", plano contínuo sem cortes" : "") +
               ". Visual: " + visual + ". Tom " + videoOpts.tom.toLowerCase() + ".");
@@ -3160,31 +3194,30 @@
             ? "Fala exata, somente isto (" + narCurto + ", pt-BR natural): \u201c" + falas[i] + "\u201d"
             : "Sem fala: só som ambiente, SFX e música do estilo.");
           lines.push(textoRule(i === 0 ? headline || null : null, i > 0));
-          blocks.push(lines.join("\n"));
+          clipTexts.push(lines.join("\n"));
+          blocks.push((clipes > 1
+            ? "CLIPE " + (i + 1) + " (8s)" + (i > 0 ? " — mesmo personagem, roupa e cenário" : "") + "\n"
+            : "") + lines.join("\n"));
         }
-        var edicao;
+        var note;
         if (s.p) {
           var share = filled[3] || "manda pra quem ia topar";
-          edicao = [
-            "- Edição: legenda palavra a palavra; título 0–3s \u201c" + headline.toUpperCase() + "\u201d; banner SKILL aos 3s.",
-            "- Final: \u201c" + share + "\u201d. Legenda do post: " + headline + " \uD83D\uDC40 " + share + ". Comenta SKILL"
-          ];
+          note = "junta os clipes na ordem, legenda palavra a palavra; título 0–3s \u201c" + headline.toUpperCase() +
+            "\u201d; banner SKILL aos 3s. Final: \u201c" + share + "\u201d. Legenda do post: " +
+            headline + " \uD83D\uDC40 " + share + ". Comenta SKILL";
         } else {
-          edicao = ["- Edição: " + trimWords(cleanDirection(s.e).replace(/\.$/, ""), 16) +
+          note = trimWords(cleanDirection(s.e).replace(/\.$/, ""), 16) +
             (videoOpts.texto === "com" ? "; confere a ortografia do texto gerado." :
-              falas ? "; título/gancho grande nos 3s iniciais." : ".")];
+              falas ? "; título/gancho grande nos 3s iniciais." : ".");
+          note = note.charAt(0).toLowerCase() + note.slice(1);
         }
-        return [
-          clipes > 1
-            ? "=== PROMPT PRO FLOW / VEO — um bloco por vez ==="
-            : "=== PROMPT PRO FLOW / VEO — cola no gerador ===",
-          "",
-          blocks.join("\n\n"),
-          "",
-          "=== EDIÇÃO — não colar no Flow ===",
-          edicao.join("\n")
-        ].join("\n");
+        return {
+          prompt: blocks.join("\n\n"),
+          note: note,
+          clips: clipTexts
+        };
       }
+      function stylePrompt(s) { return stylePromptParts(s).prompt; }
 
       function humorPromptText() {
         var s = selectedStyle();
@@ -3196,7 +3229,10 @@
         if (!s) return;
         syncFunnelHeadline();
         $("funnel-prompt-title").textContent = "Prompt pronto — " + s.n;
-        $("funnel-prompt-text").textContent = stylePrompt(s);
+        var parts = stylePromptParts(s);
+        $("funnel-prompt-text").textContent = parts.prompt;
+        renderClipButtons("funnel-prompt-clips", parts.clips);
+        renderEditNote("funnel-edit-note", parts.note);
       }
 
       /* ---------- topo universal: estilo + contexto ---------- */
@@ -3725,7 +3761,7 @@
       var t = $("img-texto-val").value.trim();
       linhas.push('Texto na imagem: escreva exatamente "' + (t || "OLHA ISSO!") + '" em letras grandes, grossas e legíveis, ortografia perfeita, nenhum outro texto, letra ou número na imagem.');
     } else {
-      linhas.push("Sem nenhum texto, letra, número, logo ou marca d'água na imagem — o texto entra depois, na edição.");
+      linhas.push("Sem nenhum texto, letra, número, logo ou marca d'água na imagem.");
     }
     return linhas.join("\n");
   }
@@ -3744,6 +3780,16 @@
     });
     $("img-texto-wrap").hidden = state.texto !== "com";
     $("img-prompt-text").textContent = buildPrompt();
+    var imgNote = $("img-edit-note");
+    if (imgNote) {
+      imgNote.innerHTML = "";
+      var st2 = document.createElement("strong");
+      st2.textContent = "Na edição (não vai no prompt): ";
+      imgNote.appendChild(st2);
+      imgNote.appendChild(document.createTextNode(state.texto === "com"
+        ? "confere a ortografia do texto gerado antes de postar — gerador de imagem ainda erra letra em texto longo."
+        : "sem texto a imagem sai limpa e o título entra na edição — gerador de imagem ainda erra letra em texto longo."));
+    }
   }
   Array.prototype.forEach.call($("img-texto").querySelectorAll(".chip"), function(b){
     b.addEventListener("click", function(){ state.texto = b.getAttribute("data-val"); render(); });
