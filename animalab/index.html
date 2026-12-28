@@ -408,6 +408,10 @@
       }
       .funnel-dot[aria-current="step"]{background:var(--text);color:var(--bg)}
       .funnel-dot.done{color:var(--orange-dark)}
+      .funnel-headline{margin-top:22px;padding:24px 26px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
+      .funnel-headline span{display:block;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-dark)}
+      .funnel-headline p{margin:8px 0 0;font-size:clamp(26px,5vw,40px);font-weight:900;line-height:1.12;letter-spacing:-.025em;color:var(--text);overflow-wrap:anywhere}
+      .funnel-headline p .blank{color:var(--faint);text-decoration:underline dotted;text-underline-offset:5px}
       .funnel-prompt{margin-top:26px}
       .funnel-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
       .funnel-prompt-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
@@ -667,6 +671,10 @@
           <span class="mode-progress" id="funnel-progress" aria-live="polite"></span>
         </div>
         <p class="mode-sub" id="funnel-sub"></p>
+        <div class="funnel-headline" id="funnel-headline-wrap" hidden>
+          <span>Frase do vídeo — monta das tuas respostas</span>
+          <p id="funnel-headline" aria-live="polite"></p>
+        </div>
         <div class="funnel-card" id="funnel-card"></div>
 
         <div class="funnel-prompt" id="funnel-prompt">
@@ -1432,12 +1440,11 @@
           minimumFractionDigits: 1, maximumFractionDigits: 1
         });
         $("bank-stats").textContent =
-          CONTEXTS.length + " contextos de humor · " + totalActions + " ações · " +
-          milhoes + " milhões de combinações";
+          "50 estilos de vídeo + imagem · cada estilo com seu funil de 4 perguntas";
       }
 
       /* ================= ESTILOS DE VÍDEO =================
-         n nome · c categoria · d descrição · u uso · p combina com a premissa
+         n nome · c categoria · d descrição · u uso · p humor com frase grandona no funil
          dur duração · v visual · cam câmera · r roteiro · nar narração · e edição */
       var STYLES = [
         {
@@ -2094,7 +2101,7 @@
       var STYLE_CATS = ["Todas", "Humor", "História", "Produto/Venda", "Educativo", "Estético"];
 
       /* contextos por categoria: o seletor muda junto com a categoria/estilo
-         e o escolhido entra no prompt. Humor reaproveita os contextos da premissa. */
+         e o escolhido entra no prompt. */
       var STYLE_CONTEXTS = {
         "Humor": CONTEXTS.map(function (ctx) {
           return { label: ctx.label, frase: "com " + ctx.witness };
@@ -2144,8 +2151,63 @@
       /* ================= FUNIL POR ESTILO =================
          Cada estilo tem seu fluxo guiado: 4 perguntas feitas pra aquele formato.
          [pergunta, exemplo, sugestões?] — a resposta entra no prompt final.
-         Humor combinável usa o funil da premissa (contexto → ousadia → nome). */
+         Os 9 humores usam o mesmo funil de 4 perguntas, cada um com as suas,
+         e a frase grandona monta em tempo real das respostas. */
       var FUNNELS = {
+        "Humor 3D toy / diorama": [
+          ["Quem são os bonecos e qual é a relação deles?", "Ex.: dois amigos inseparáveis, um sempre topa tudo"],
+          ["Qual situação proibida ou constrangedora eles tentam fazer?", "Ex.: beijar o amigo no churrasco sem ninguém perceber"],
+          ["Qual é a reviravolta ou punchline que acusa quem assistiu?", "Ex.: por que você quer tanto saber as 3 formas?"],
+          ["Pra quem a pessoa deve compartilhar?", "Ex.: manda pro amigo que toparia na hora", ["Manda pro amigo que toparia", "Marca quem faria isso contigo", "Envia sem explicar nada"]]
+        ],
+        "Toy 3D curto (10s)": [
+          ["Quem é o personagem ou objeto toy?", "Ex.: um boneco de capacete e o amigo dele"],
+          ["Qual situação absurda abre a piada?", "Ex.: ele tenta atravessar a rua dentro de um cano grosso"],
+          ["Como a situação piora na segunda cena?", "Ex.: o cano entala bem no meio da rua"],
+          ["Qual é a punchline seca da última cena?", "Ex.: ele olha pra câmera: era só atravessar normal"]
+        ],
+        "Diorama blocado": [
+          ["Quem são os personagens blocados?", "Ex.: dois vizinhos quadradinhos brigando pela vaga"],
+          ["Qual situação reconhecível eles encenam?", "Ex.: um fura a fila do mercado com o carrinho cheio"],
+          ["Como a confusão escala em 2 tempos?", "Ex.: a fila inteira se monta atrás dele, bloco a bloco"],
+          ["Qual virada visual fecha, com o cenário se remontando?", "Ex.: o mercado vira um tribunal de blocos"]
+        ],
+        "Stickman humor / história": [
+          ["Quem é o boneco palito?", "Ex.: um cara comum que sempre se ferra no trabalho"],
+          ["Qual situação absurda do dia a dia ele vive?", "Ex.: o chefe pede uma reunião pra marcar outra reunião"],
+          ["Como a situação piora?", "Ex.: cada solução cria um problema maior"],
+          ["Qual é o final imprevisível ou a moral torta?", "Ex.: ele vira o chefe sem perceber"]
+        ],
+        "Doodle 2D — piada narrada": [
+          ["Quem são os personagens da piada?", "Ex.: um papagaio fofoqueiro e o dono dele"],
+          ["Qual é o setup da piada?", "Ex.: o papagaio repete tudo que ouve em casa"],
+          ["Qual exagero visual desenvolve a piada?", "Ex.: ele conta o segredo pra visita errada"],
+          ["Qual é a punchline?", "Ex.: a última frase que entrega todo mundo"]
+        ],
+        "Objeto falante (fruta/coisa)": [
+          ["Qual objeto, fruta ou comida vai falar?", "Ex.: uma manga cansada de ser chupada no meme"],
+          ["Qual reclamação reconhecível ele faz?", "Ex.: ninguém me compra pra comer, só pra piada"],
+          ["Qual exemplo exagerado ele mostra?", "Ex.: ele foge da fruteira e pede asilo na geladeira"],
+          ["Qual frase final a pessoa manda no grupo?", "Ex.: respeita a manga, pô", ["Manda no grupo da família", "Marca quem vive de meme", "Comenta o próximo objeto"]]
+        ],
+        "Esquete multi-personagem IA": [
+          ["Quem são os 2 ou 3 personagens?", "Ex.: mãe, filho adulto e a vizinha fofoqueira"],
+          ["Qual conflito cotidiano abre a esquete?", "Ex.: quem comeu o último pedaço de bolo"],
+          ["Como as réplicas escalam a discussão?", "Ex.: cada um acusa o outro com uma prova pior"],
+          ["Qual última fala vira o jogo?", "Ex.: a vizinha confessa sem perceber"]
+        ],
+        "Meme story animado": [
+          ["Quem conta o relato?", "Ex.: eu, no meu primeiro dia de trabalho"],
+          ["Qual relato absurdo abre a história?", "Ex.: confundi o chefe com o entregador"],
+          ["Como cada frase piora a situação?", "Ex.: tentei consertar e piorei três vezes"],
+          ["Qual final absurdo justifica compartilhar?", "Ex.: fui promovido pelo erro"]
+        ],
+        "Cartoon rubber hose (anos 30)": [
+          ["Quem é o personagem vintage de luvas brancas?", "Ex.: um ratinho dançarino de chapéu"],
+          ["Qual gag visual simples ele repete?", "Ex.: tenta pegar um queijo que sempre escapa"],
+          ["Qual variação deixa a gag mais exagerada?", "Ex.: o queijo ganha pernas e dança de volta"],
+          ["Qual exagero final fecha em loop perfeito?", "Ex.: ele volta ao início dançando igual"]
+        ],
         "Quiz / desafio visual": [
           ["Qual é o tema do quiz?", "Ex.: ache o erro na foto da cozinha"],
           ["Qual é a pergunta que aparece na tela?", "Ex.: quantos gatos tem nessa imagem?"],
@@ -2442,6 +2504,35 @@
           return { label: q[0], ph: q[1] || "", chips: q[2] || [] };
         }).concat(FUNNEL_OPTS);
       }
+      /* frase grandona dos 9 humores: monta das 4 respostas, lacuna tracejada
+         enquanto a resposta não vem. {n:lacuna} = resposta n ou o texto da lacuna. */
+      var HUMOR_HEADLINES = {
+        "Humor 3D toy / diorama": "3 formas de {2:situação proibida} sem ninguém perceber",
+        "Toy 3D curto (10s)": "{1:personagem}: {2:situação absurda}… e piora: {3:como piora}",
+        "Diorama blocado": "{1:personagens blocados} em: {2:situação reconhecível}",
+        "Stickman humor / história": "{1:boneco palito} e o dia em que {2:situação absurda}",
+        "Doodle 2D — piada narrada": "{1:personagens da piada}: {2:setup da piada}",
+        "Objeto falante (fruta/coisa)": "{1:objeto falante} reclama: “{2:reclamação}”",
+        "Esquete multi-personagem IA": "{1:personagens} discutem: {2:conflito cotidiano}",
+        "Meme story animado": "{1:quem conta}: {2:relato absurdo}",
+        "Cartoon rubber hose (anos 30)": "{1:personagem vintage} tenta {2:gag visual} — de novo, e de novo"
+      };
+      function humorHeadline(s, answers, plain) {
+        var tpl = HUMOR_HEADLINES[s.n];
+        if (!tpl) return "";
+        return tpl.replace(/\{(\d+):([^}]+)\}/g, function (_, n, blank) {
+          var a = ((answers || [])[Number(n) - 1] || "").trim();
+          if (a) return plain ? a : escapeHtml(a);
+          return plain ? "[" + blank + "]" : '<span class="blank">' + escapeHtml(blank) + "</span>";
+        });
+      }
+      function syncFunnelHeadline() {
+        var s = selectedStyle();
+        var wrap = $("funnel-headline-wrap");
+        if (!s || !s.p) { wrap.hidden = true; return; }
+        wrap.hidden = false;
+        $("funnel-headline").innerHTML = humorHeadline(s, answersFor(styleState.selected), false);
+      }
 
       var styleState = {
         cat: "Todas", q: "", selected: -1, step: 0, answers: {}, usePremise: true,
@@ -2470,7 +2561,6 @@
       function selectedStyle() {
         return styleState.selected >= 0 ? STYLES[styleState.selected] : null;
       }
-      function isHumorCombinable(s) { return !!(s && s.p); }
       function answersFor(i) {
         if (!styleState.answers[i]) styleState.answers[i] = [];
         return styleState.answers[i];
@@ -2486,29 +2576,22 @@
           ""
         ];
         var edicao = [];
-        if (isHumorCombinable(s) && styleState.usePremise && state.current) {
-          var c = state.current;
-          gen.push(
-            "Cena: " + c.premissa,
-            "Fala do narrador, humanizada e com pausa natural, diz exatamente: \u201c" + c.hookSpoken + "\u201d e fecha com: \u201c" + c.punchline + "\u201d",
-            "Interrupção no meio: " + c.interruption
-          );
+        var funnel = funnelFor(s);
+        var answers = answersFor(styleState.selected);
+        var headline = s.p ? humorHeadline(s, answers, true) : "";
+        if (headline) gen.push("Frase/título do vídeo: " + headline);
+        gen.push("O que acontece (respostas do funil):");
+        funnel.slice(0, funnel.length - FUNNEL_OPTS.length).forEach(function (q, i) {
+          var a = (answers[i] || "").trim();
+          gen.push("- " + q.label + " " + (a || "[preencher: " + q.ph.replace(/^Ex\.:\s*/, "") + "]"));
+        });
+        if (s.p) {
+          var share = (answers[3] || "").trim();
           edicao.push(
-            "- Título/gancho escrito (0–3s): " + c.hookWritten.toUpperCase(),
-            "- Linha de compartilhamento no final: \u201c" + c.shareLine + "\u201d",
-            "- Legenda pronta pra postar: " + c.caption
+            "- Título/gancho escrito (0–3s), grande e legível: " + headline.toUpperCase(),
+            "- Linha de compartilhamento no final: " + (share || "[preencher: pra quem compartilhar]"),
+            "- Legenda pronta pra postar: " + headline + " 👀 " + (share || "manda pra quem ia topar") + ". Quer fazer vídeos assim? Comenta SKILL"
           );
-        } else if (isHumorCombinable(s)) {
-          var temaLivre = $("humor-tema").value.trim();
-          gen.push("Cena/tema: " + (temaLivre || "[escreve aqui o tema do vídeo]"));
-        } else {
-          var funnel = funnelFor(s);
-          var answers = answersFor(styleState.selected);
-          gen.push("O que acontece (respostas do funil):");
-          funnel.slice(0, funnel.length - FUNNEL_OPTS.length).forEach(function (q, i) {
-            var a = (answers[i] || "").trim();
-            gen.push("- " + q.label + " " + (a || "[preencher: " + q.ph.replace(/^Ex\.:\s*/, "") + "]"));
-          });
         }
         if (ctx) gen.push("Cenário/contexto: " + ctx.label + " — " + ctx.frase + ". Cenário, clima e figurino vêm daí.");
         gen.push(
@@ -2519,7 +2602,7 @@
         if (/^UGC/.test(s.n)) {
           gen.push("UGC: a pessoa fala direto pra câmera numa fala contínua e curta, como quem conta pra uma amiga — apresenta a dor, mostra o produto na mão e fecha com o CTA das respostas. Produto com embalagem limpa, sem rótulo legível.");
         }
-        gen.push(textoRule(null));
+        gen.push(textoRule(headline || null));
         edicao.unshift("- Edição: " + s.e);
         if (videoOpts.texto === "com") {
           edicao.push("- Confere a ortografia do texto gerado frame a frame; se sair letra torta, gera de novo sem texto e legenda na edição.");
@@ -2529,20 +2612,15 @@
         return gen.concat(["", "=== EDIÇÃO — orientação, NÃO colar no Flow ==="], edicao).join("\n");
       }
 
-      /* prompt do modo humor: 3D toy com premissa usa o prompt completo da premissa;
-         outro estilo de humor (ou tema livre) usa o prompt daquele estilo */
       function humorPromptText() {
         var s = selectedStyle();
-        if (s && styleState.usePremise && s.n === "Humor 3D toy / diorama" && state.current) {
-          return promptText(state.current);
-        }
-        if (s) return stylePrompt(s);
-        return state.current ? promptText(state.current) : "";
+        return s ? stylePrompt(s) : "";
       }
 
       function syncFunnelPrompt() {
         var s = selectedStyle();
-        if (!s || isHumorCombinable(s)) return;
+        if (!s) return;
+        syncFunnelHeadline();
         $("funnel-prompt-title").textContent = "Prompt pronto — " + s.n;
         $("funnel-prompt-text").textContent = stylePrompt(s);
       }
@@ -2573,7 +2651,7 @@
       }
 
       var CONTEXT_HELP = {
-        "Humor": "Contextos da premissa — onde a cena proibida acontece, com testemunha por perto.",
+        "Humor": "Contextos de Humor — onde a cena acontece, com testemunha por perto.",
         "História": "Contextos de História — o cenário entra no prompt e molda a história.",
         "Produto/Venda": "Contextos de Produto/Venda — onde o produto aparece sendo usado.",
         "Educativo": "Contextos de Educativo — o universo onde a explicação acontece.",
@@ -2601,7 +2679,7 @@
           o.textContent = ctx.label;
           select.appendChild(o);
         });
-        if (s.c !== "Humor") {
+        {
           var none = document.createElement("option");
           none.value = "";
           none.textContent = "Sem contexto (só o funil)";
@@ -2617,15 +2695,6 @@
         if (!s) return;
         var value = $("top-context-select").value;
         styleState.contextByCat[s.c] = value;
-        if (s.c === "Humor" && value) {
-          var match = null;
-          CONTEXTS.forEach(function (ctx) { if (ctx.label === value) match = ctx; });
-          if (match && match.id !== state.contextId) {
-            state.contextId = match.id;
-            generateAnimated();
-            return;
-          }
-        }
         syncPrompt();
         syncFunnelPrompt();
         syncHumorSteps();
@@ -2653,8 +2722,8 @@
         populateTopContext();
         $("quick-picks").hidden = !!s;
         $("mode-empty").hidden = !!s;
-        $("mode-humor").hidden = !isHumorCombinable(s);
-        $("mode-funnel").hidden = !s || isHumorCombinable(s);
+        $("mode-humor").hidden = true;
+        $("mode-funnel").hidden = !s;
         var info = $("selected-info");
         if (s) {
           info.hidden = false;
@@ -2666,7 +2735,7 @@
         } else {
           info.hidden = true;
         }
-        if (s && !isHumorCombinable(s)) {
+        if (s) {
           $("funnel-title").innerHTML = "Funil — <span></span>";
           $("funnel-title").querySelector("span").textContent = s.n;
           $("funnel-sub").textContent =
@@ -2674,21 +2743,17 @@
           renderFunnel();
           syncFunnelPrompt();
         }
-        if (isHumorCombinable(s)) {
-          syncPrompt();
-          syncHumorSteps();
-        }
         renderStyleCards();
         if (opts.scroll) {
-          var target = isHumorCombinable(s) ? $("mode-humor") : $("mode-funnel");
+          var target = $("mode-funnel");
           target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
         }
       }
 
-      /* ---------- funil guiado (estilos fora do humor combinável) ---------- */
+      /* ---------- funil guiado (todos os estilos, 4 perguntas + opções) ---------- */
       function renderFunnel() {
         var s = selectedStyle();
-        if (!s || isHumorCombinable(s)) return;
+        if (!s) return;
         var funnel = funnelFor(s);
         var answers = answersFor(styleState.selected);
         var step = Math.min(styleState.step, funnel.length - 1);
