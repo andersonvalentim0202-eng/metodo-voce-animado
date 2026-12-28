@@ -843,12 +843,25 @@
         border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--text);
         font-size:14.5px;font-weight:800;line-height:1.25;text-align:center;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-        transition:background .16s,transform .16s,border-color .16s}
+        transition:background .16s,transform .16s,border-color .16s,filter .16s}
       .dest-btn small{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.01em}
       .dest-btn:hover{background:rgba(139,92,246,.18);transform:translateY(-1px)}
       .dest-btn:active{transform:scale(.98)}
       .dest-btn.muse-dest{border:0;color:#fff;box-shadow:0 14px 34px -14px rgba(124,58,237,.75)}
       .dest-btn.muse-dest small{color:rgba(255,255,255,.85)}
+      /* cores de cada marca (2026-12-28): só cor, sem logo */
+      .dest-btn.claude-dest{border:0;color:#fff;
+        background:linear-gradient(135deg,#e08a68,#c15f3c);
+        box-shadow:0 14px 34px -14px rgba(217,119,87,.8)}
+      .dest-btn.antigravity-dest{border:0;color:#fff;
+        background:linear-gradient(135deg,#4285f4,#7c4dff 60%,#a142f4);
+        box-shadow:0 14px 34px -14px rgba(66,133,244,.8)}
+      .dest-btn.youtube-dest{border:0;color:#fff;
+        background:linear-gradient(135deg,#ff2b2b,#d90000);
+        box-shadow:0 14px 34px -14px rgba(255,0,0,.75)}
+      .dest-btn.youtube-dest small{color:rgba(255,255,255,.92)}
+      .dest-btn.claude-dest:hover,.dest-btn.antigravity-dest:hover,
+      .dest-btn.youtube-dest:hover{filter:brightness(1.08)}
       @media (prefers-reduced-motion:reduce){.dest-btn{transition:none}.dest-btn:hover{transform:none}}
 
       /* catálogo */
@@ -1076,9 +1089,9 @@
               <h4>Copiar pra outro app</h4>
               <div class="dest-grid">
                 <button class="dest-btn muse-copy muse-dest" id="prompt-copy-muse" type="button">Copiar pro Muse</button>
-                <button class="dest-btn" id="prompt-copy-claude" type="button">Copiar pro Claude</button>
-                <button class="dest-btn" id="prompt-copy-antigravity" type="button">Copiar pro Antigravity</button>
-                <button class="dest-btn" id="prompt-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="prompt-youtube-count">até 900 caracteres</small></button>
+                <button class="dest-btn claude-dest" id="prompt-copy-claude" type="button">Copiar pro Claude</button>
+                <button class="dest-btn antigravity-dest" id="prompt-copy-antigravity" type="button">Copiar pro Antigravity</button>
+                <button class="dest-btn youtube-dest" id="prompt-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="prompt-youtube-count">até 900 caracteres</small></button>
               </div>
             </div>
             <button class="prompt-copy" id="prompt-copy" type="button">
@@ -1128,9 +1141,9 @@
               <h4>Copiar pra outro app</h4>
               <div class="dest-grid">
                 <button class="dest-btn muse-copy muse-dest" id="funnel-copy-muse" type="button">Copiar pro Muse</button>
-                <button class="dest-btn" id="funnel-copy-claude" type="button">Copiar pro Claude</button>
-                <button class="dest-btn" id="funnel-copy-antigravity" type="button">Copiar pro Antigravity</button>
-                <button class="dest-btn" id="funnel-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="funnel-youtube-count">até 900 caracteres</small></button>
+                <button class="dest-btn claude-dest" id="funnel-copy-claude" type="button">Copiar pro Claude</button>
+                <button class="dest-btn antigravity-dest" id="funnel-copy-antigravity" type="button">Copiar pro Antigravity</button>
+                <button class="dest-btn youtube-dest" id="funnel-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="funnel-youtube-count">até 900 caracteres</small></button>
               </div>
             </div>
             <button class="prompt-copy" id="funnel-prompt-copy" type="button">
@@ -1219,9 +1232,9 @@
           <h4>Copiar pra outro app</h4>
           <div class="dest-grid">
             <button class="dest-btn muse-copy muse-dest" id="img-copy-muse" type="button">Copiar pro Muse</button>
-            <button class="dest-btn" id="img-copy-claude" type="button">Copiar pro Claude</button>
-            <button class="dest-btn" id="img-copy-antigravity" type="button">Copiar pro Antigravity</button>
-            <button class="dest-btn" id="img-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="img-youtube-count">até 900 caracteres</small></button>
+            <button class="dest-btn claude-dest" id="img-copy-claude" type="button">Copiar pro Claude</button>
+            <button class="dest-btn antigravity-dest" id="img-copy-antigravity" type="button">Copiar pro Antigravity</button>
+            <button class="dest-btn youtube-dest" id="img-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="img-youtube-count">até 900 caracteres</small></button>
           </div>
         </div>
         <p class="edit-note" id="img-edit-note"></p>
