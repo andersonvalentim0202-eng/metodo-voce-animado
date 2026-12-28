@@ -8,6 +8,9 @@
     <meta name="description" content="Lab Prompt — 50 estilos de vídeo com IA + prompt de imagem, cada um com seu funil guiado e o prompt pronto pra produzir." />
     <title>Lab Prompt</title>
     <link rel="manifest" href="/animalab/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <meta name="theme-color" content="#12041f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -464,6 +467,230 @@
       .img-input::placeholder{color:var(--faint)}
       .img-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:26px}
       .img-prompt-head h3{margin:0;font-size:17px;font-weight:800}
+    
+      /* ============================================================
+         POLIMENTO PROFISSIONAL (2026-12-27) — só visual.
+         Hierarquia, respiro, bordas/sombras, estados e micro-interações
+         leves (transform/opacity). Nenhuma função/funil/prompt muda.
+         ============================================================ */
+      :root{
+        --violet:#8b5cf6; --violet-soft:#c4b5fd;
+        --surface:linear-gradient(160deg,rgba(58,22,102,.66),rgba(26,9,52,.78));
+        --surface-solid:#1d0a3a;
+        --line:rgba(196,181,253,.20);
+        --line-strong:rgba(196,181,253,.38);
+        --shadow-card:0 18px 44px -18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07);
+        --shadow-pop:0 14px 34px -12px rgba(255,106,0,.55);
+        --r-card:24px; --r-input:16px;
+      }
+      ::selection{background:rgba(139,92,246,.55);color:#fff}
+      html{scrollbar-color:rgba(139,92,246,.55) transparent}
+      body{letter-spacing:-.005em;text-rendering:optimizeLegibility}
+      .wrap{max-width:780px;padding-top:max(44px,env(safe-area-inset-top,0px))}
+      @media (max-width:640px){.wrap{padding-left:18px;padding-right:18px}}
+
+      /* cabeçalho */
+      .brand{gap:15px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+      .brand-mark{width:58px;height:58px;border-radius:17px;border-color:var(--line-strong);
+        box-shadow:0 12px 28px -10px rgba(124,58,237,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+      .brand-name{font-size:29px;font-weight:800}
+      .brand-name span{background:linear-gradient(92deg,#c4b5fd,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .brand-sub{margin-top:5px;font-size:13.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+      .brand-badge{margin-left:auto;flex:none;padding:6px 12px;border-radius:999px;
+        border:1px solid rgba(255,140,61,.5);color:#ffb27a;background:rgba(255,106,0,.10);
+        font-size:11.5px;font-weight:800;letter-spacing:.14em}
+
+      /* abas Vídeo | Imagem: segmented control */
+      .mode-tabs{gap:4px;padding:5px;margin-bottom:24px;border-color:var(--line);
+        background:rgba(18,4,31,.72);box-shadow:var(--shadow-card)}
+      .mode-tab{height:48px;font-size:15.5px;color:var(--muted);
+        transition:color .18s,transform .18s,opacity .18s}
+      .mode-tab:hover{color:var(--text)}
+      .mode-tab:active{transform:scale(.985)}
+      .mode-tab[aria-pressed="true"]{color:#fff;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);box-shadow:var(--shadow-pop)}
+
+      /* rótulos: micro-caixa alta consistente */
+      .control label,.styles-controls label,.pair-label,.detail-context label,
+      #mode-image label,.vo-group>span{
+        font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--violet-soft)}
+
+      /* campos */
+      .select-wrap select,.tema-input,.search-input,.funnel-input,.img-input{
+        border-radius:var(--r-input);border-color:var(--line);
+        background:rgba(11,2,24,.55);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+        transition:border-color .18s,box-shadow .18s}
+      .select-wrap select{height:54px;font-size:15.5px}
+      .select-wrap select:hover,.tema-input:hover,.search-input:hover,
+      .funnel-input:hover,.img-input:hover{border-color:var(--line-strong)}
+      .select-wrap select:focus,.tema-input:focus,.search-input:focus,
+      .funnel-input:focus,.img-input:focus{
+        border-color:var(--violet);outline:none;
+        box-shadow:0 0 0 4px rgba(139,92,246,.22)}
+      .style-pair .select-wrap select,.detail-context .select-wrap select,
+      .tema-mode .tema-input{background:rgba(11,2,24,.55)}
+      .friend-row input{border-bottom-color:var(--line)}
+      .friend-row input:focus{border-bottom-color:var(--violet)}
+
+      /* cards: borda + sombra + respiro */
+      .style-pair,.card,.prompt-panel,.style-detail,.empty-steps,.funnel-card,
+      .funnel-headline,#mode-image .img-card{
+        border:1px solid var(--line);border-radius:var(--r-card);
+        background:var(--surface);box-shadow:var(--shadow-card)}
+      .style-pair{padding:26px 28px}
+      @media (max-width:640px){.style-pair{padding:22px 20px}}
+      .funnel-card{padding:30px}
+      @media (max-width:640px){.funnel-card{padding:22px 20px}}
+      .video-opts{border:1px solid var(--line);border-radius:20px;
+        background:rgba(11,2,24,.42);padding:20px}
+      .style-card{border-color:var(--line);border-radius:20px;background:rgba(26,9,52,.45);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+        transition:border-color .18s,background .18s,transform .18s}
+      .style-card:hover{border-color:var(--line-strong);background:rgba(58,22,102,.5);transform:translateY(-2px)}
+      .style-item.selected .style-card,.style-item.open .style-card{
+        border-color:rgba(255,140,61,.65);background:rgba(255,106,0,.07);
+        box-shadow:0 14px 34px -16px rgba(255,106,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+      .style-cat{padding:4px 10px;border-radius:999px;background:rgba(255,106,0,.12);
+        font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+      .empty-step b{background:linear-gradient(135deg,#ff7a1a,#ea580c);color:#fff;
+        box-shadow:0 8px 18px -8px rgba(255,106,0,.8)}
+
+      /* chips e níveis: estado selecionado inequívoco */
+      .chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);
+        transition:color .16s,background .16s,border-color .16s,transform .16s}
+      .chip:hover{color:var(--text);border-color:var(--line-strong);transform:translateY(-1px)}
+      .chip:active{transform:scale(.97)}
+      .chip[aria-pressed="true"]{background:linear-gradient(135deg,#ff7a1a,#ea580c);
+        border-color:transparent;color:#fff;box-shadow:var(--shadow-pop)}
+      .chip[aria-pressed="true"]::before{content:"✓ ";font-weight:800}
+      .levels{border:1px solid var(--line);background:rgba(11,2,24,.5);padding:5px}
+      .level{transition:color .16s,background .16s,transform .16s}
+      .level:active{transform:scale(.97)}
+      .level[aria-pressed="true"]{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;
+        box-shadow:0 10px 24px -10px rgba(124,58,237,.8)}
+      .funnel-dot{border:1px solid var(--line);background:rgba(11,2,24,.5);
+        transition:color .16s,background .16s,transform .16s}
+      .funnel-dot:hover{color:var(--text);transform:translateY(-1px)}
+      .funnel-dot[aria-current="step"]{background:linear-gradient(135deg,#a78bfa,#7c3aed);
+        border-color:transparent;color:#fff}
+      .funnel-dot.done{color:#ffb27a;border-color:rgba(255,140,61,.45)}
+
+      /* botões */
+      .btn{border-color:var(--line-strong);background:rgba(255,255,255,.04);
+        transition:transform .16s,background .16s,border-color .16s,color .16s,opacity .16s}
+      .btn:hover{background:rgba(139,92,246,.16);border-color:var(--violet-soft);transform:translateY(-1px)}
+      .btn:active{transform:scale(.98)}
+      .btn.primary{color:#fff;border-color:transparent;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);box-shadow:var(--shadow-pop)}
+      .btn.primary:hover{color:#fff;background:linear-gradient(135deg,#ff8c3d,#f06400);
+        border-color:transparent;transform:translateY(-1px)}
+      .btn[aria-pressed="true"]{border-color:rgba(255,140,61,.65);color:#ffb27a;background:rgba(255,106,0,.10)}
+
+      /* funil */
+      .funnel-bar{height:8px;background:rgba(255,255,255,.08)}
+      .funnel-bar i{background:linear-gradient(90deg,#8b5cf6,#ff6a00)}
+      .funnel-step-label{letter-spacing:.09em;text-transform:uppercase;font-size:11.5px;color:#ffb27a}
+      .funnel-q{font-size:22px}
+      .funnel-headline{border-color:rgba(255,140,61,.35);
+        background:linear-gradient(150deg,rgba(88,28,135,.55),rgba(26,9,52,.85))}
+      .funnel-headline span{color:#ffb27a}
+      .mode-head h2,.styles h2{letter-spacing:-.02em}
+      .mode-progress{padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+        background:rgba(11,2,24,.5);color:var(--violet-soft)}
+
+      /* prompt final: bloco destacado + copiar bem visível */
+      .prompt-panel{border-color:rgba(196,181,253,.32);
+        background:linear-gradient(165deg,rgba(38,14,74,.92),rgba(14,4,32,.96))}
+      .prompt-text{font-size:14.5px;line-height:1.72;color:#efe9ff}
+      .prompt-copy{display:flex;width:100%;justify-content:center;align-items:center;gap:9px;
+        margin-top:20px;padding:15px 22px;border:0;border-radius:16px;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);color:#fff;
+        font-size:15.5px;font-weight:800;box-shadow:var(--shadow-pop);
+        transition:transform .16s,opacity .16s}
+      .prompt-copy:hover{text-decoration:none;transform:translateY(-1px)}
+      .prompt-copy:active{transform:scale(.985)}
+      .prompt-toggle{padding:20px 4px}
+      .prompt-toggle .pt-title{font-size:16px}
+      .funnel-prompt-head h3,.img-prompt-head h3{font-size:18px;letter-spacing:-.01em}
+      .funnel-prompt-head h3::before,.img-prompt-head h3::before{
+        content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
+        background:var(--orange);margin-right:10px;vertical-align:2px;
+        box-shadow:0 0 0 5px rgba(255,106,0,.16)}
+
+      /* premissa / ficha / favoritos */
+      .premissa{letter-spacing:-.03em}
+      .meta{letter-spacing:.02em}
+      .row dt{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--violet-soft)}
+      .fav{border-top-color:var(--line)}
+      .fav .mini{border:1px solid transparent;transition:background .16s,color .16s,border-color .16s,transform .16s}
+      .fav .mini:hover{border-color:var(--line);transform:translateY(-1px)}
+      .copy-all,.surprise,.funnel-skip{transition:color .16s,transform .16s}
+      .copy-all:hover,.surprise:hover,.funnel-skip:hover{color:#ffb27a}
+
+      /* rodapé + toast */
+      footer{border-top-color:var(--line)}
+      .toast{background:rgba(29,10,58,.97);color:var(--text);
+        border:1px solid var(--line-strong);
+        box-shadow:0 20px 44px -14px rgba(0,0,0,.7)}
+
+      /* gate de código: cara de produto (classes novas, ids iguais) */
+      .gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+        padding:24px;font-family:"Manrope",system-ui,-apple-system,sans-serif;
+        background:linear-gradient(120deg,#0b0218,#2a0652 45%,#12032b 75%,#3b0764)}
+      .gate-card{max-width:380px;width:100%;text-align:center;padding:38px 30px 30px;
+        border-radius:28px;border:1px solid var(--line-strong);
+        background:linear-gradient(165deg,rgba(58,22,102,.78),rgba(20,6,44,.92));
+        box-shadow:0 30px 70px -22px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.09)}
+      .gate-logo{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 18px;
+        border:1px solid var(--line-strong);
+        box-shadow:0 16px 36px -12px rgba(124,58,237,.75)}
+      .gate-name{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#f5f0ff}
+      .gate-name span{background:linear-gradient(92deg,#c4b5fd,#8b5cf6);
+        -webkit-background-clip:text;background-clip:text;color:transparent}
+      .gate-sub{margin:10px 0 24px;color:var(--muted);font-size:14.5px;line-height:1.6;font-weight:600}
+      .gate-input{width:100%;box-sizing:border-box;padding:16px;font-size:16px;font-weight:700;
+        letter-spacing:.14em;border:1px solid var(--line-strong);background:rgba(11,2,24,.65);
+        color:#f5f0ff;border-radius:16px;text-align:center;text-transform:uppercase;outline:none;
+        transition:border-color .18s,box-shadow .18s}
+      .gate-input::placeholder{letter-spacing:.02em;font-weight:600;color:var(--faint);text-transform:none}
+      .gate-input:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(139,92,246,.24)}
+      .gate-btn{width:100%;margin-top:14px;padding:16px;font-size:16px;font-weight:800;color:#fff;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);border:0;border-radius:16px;cursor:pointer;
+        box-shadow:var(--shadow-pop);transition:transform .16s,opacity .16s}
+      .gate-btn:hover{transform:translateY(-1px)}
+      .gate-btn:active{transform:scale(.985)}
+      .gate-err{color:#fca5a5;font-size:13.5px;font-weight:600;min-height:20px;margin:12px 0 0}
+      .gate-foot{margin:16px 0 0;font-size:12.5px;color:var(--faint);font-weight:600}
+
+      /* banner de instalar */
+      .install-box{position:fixed;left:16px;right:16px;
+        bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99990;
+        max-width:480px;margin:0 auto;padding:16px 18px;border-radius:22px;
+        border:1px solid var(--line-strong);
+        background:linear-gradient(160deg,rgba(58,22,102,.97),rgba(20,6,44,.98));
+        box-shadow:0 26px 56px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.09);
+        font-family:"Manrope",system-ui,-apple-system,sans-serif;color:#f5f0ff}
+      .install-row{display:flex;align-items:center;gap:13px}
+      .install-icon{border-radius:13px;flex:none;border:1px solid var(--line-strong)}
+      .install-title{font-weight:800;font-size:15.5px;letter-spacing:-.01em}
+      .install-text{font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px}
+      .install-btn{flex:none;padding:12px 18px;font-size:14px;font-weight:800;color:#fff;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);border:0;border-radius:14px;cursor:pointer;
+        box-shadow:var(--shadow-pop);transition:transform .16s}
+      .install-btn:hover{transform:translateY(-1px)}
+      .install-close{flex:none;width:34px;height:34px;padding:0;font-size:15px;
+        color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);
+        border-radius:50%;cursor:pointer;transition:color .16s,background .16s}
+      .install-close:hover{color:#fff;background:rgba(255,255,255,.12)}
+
+      @media (prefers-reduced-motion:reduce){
+        .mode-tab,.chip,.btn,.style-card,.prompt-copy,.gate-btn,.install-btn,
+        .level,.funnel-dot,.fav .mini{transition:none}
+        .mode-tab:hover,.chip:hover,.btn:hover,.style-card:hover,.prompt-copy:hover,
+        .gate-btn:hover,.install-btn:hover{transform:none}
+      }
+
     </style>
   </head>
   <body>
@@ -475,6 +702,7 @@
           <h1 class="brand-name">Lab <span>Prompt</span></h1>
           <p class="brand-sub">50 estilos de vídeo + imagem · prompt pronto</p>
         </div>
+        <span class="brand-badge" aria-hidden="true">PRO</span>
       </header>
 
       <div class="mode-tabs" role="group" aria-label="Vídeo ou imagem">
@@ -3202,13 +3430,15 @@
 })();
 </script>
 
-<div id="animalab-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(120deg,#0b0218,#2a0652 45%,#12032b 75%,#3b0764);font-family:system-ui,-apple-system,sans-serif">
- <div style="max-width:360px;width:100%;text-align:center;background:rgba(32,12,58,.78);border:1px solid rgba(196,181,253,.35);border-radius:20px;padding:32px 24px;box-shadow:0 12px 40px rgba(124,58,237,.35)">
-  <div style="font-size:28px;font-weight:800;color:#f5f0ff">Lab <span style="color:#c4b5fd">Prompt</span></div>
-  <p style="color:#c9b8e8;font-size:15px;line-height:1.5">50 estilos de vídeo + imagem · prompt pronto.<br>Digite o código de acesso que você recebeu na área de membros.</p>
-  <input id="animalab-code" type="text" placeholder="Código de acesso" autocomplete="off" style="width:100%;box-sizing:border-box;padding:14px;font-size:16px;border:2px solid rgba(196,181,253,.45);background:rgba(11,2,24,.7);color:#f5f0ff;border-radius:12px;text-align:center;text-transform:uppercase">
-  <button id="animalab-enter" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#ea580c;border:0;border-radius:12px;cursor:pointer">Entrar</button>
-  <p id="animalab-err" style="color:#dc2626;font-size:14px;min-height:20px"></p>
+<div id="animalab-gate" class="gate">
+ <div class="gate-card">
+  <img class="gate-logo" src="/animalab/icon-192.png" width="72" height="72" alt="Logo do Lab Prompt" />
+  <div class="gate-name">Lab <span>Prompt</span></div>
+  <p class="gate-sub">50 estilos de vídeo + imagem · prompt pronto.<br>Digite o código de acesso que você recebeu na área de membros.</p>
+  <input id="animalab-code" class="gate-input" type="text" placeholder="Código de acesso" autocomplete="off" />
+  <button id="animalab-enter" class="gate-btn">Entrar</button>
+  <p id="animalab-err" class="gate-err"></p>
+  <p class="gate-foot">Acesso exclusivo de quem comprou o plano Completo.</p>
  </div>
 </div>
 <script>
@@ -3228,15 +3458,15 @@
 })();
 </script>
 
-<div id="labprompt-install" hidden style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99990;max-width:480px;margin:0 auto;background:rgba(32,12,58,.96);border:1px solid rgba(196,181,253,.45);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:system-ui,-apple-system,sans-serif;color:#f5f0ff">
-  <div style="display:flex;align-items:center;gap:12px">
-    <img src="/animalab/icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none" />
+<div id="labprompt-install" class="install-box" hidden>
+  <div class="install-row">
+    <img class="install-icon" src="/animalab/icon-192.png" alt="" width="46" height="46" />
     <div style="flex:1;min-width:0">
-      <div style="font-weight:800;font-size:15px">Instalar o Lab Prompt</div>
-      <div id="labprompt-install-text" style="font-size:13px;color:#c9b8e8;line-height:1.4">Vira um app na tela inicial, abre em tela cheia.</div>
+      <div class="install-title">Instalar o Lab Prompt</div>
+      <div id="labprompt-install-text" class="install-text">Vira um app na tela inicial, abre em tela cheia.</div>
     </div>
-    <button id="labprompt-install-btn" style="flex:none;padding:10px 16px;font-size:14px;font-weight:700;color:#fff;background:#ea580c;border:0;border-radius:10px;cursor:pointer">Instalar app</button>
-    <button id="labprompt-install-close" aria-label="Fechar" style="flex:none;padding:6px 8px;font-size:16px;color:#c9b8e8;background:none;border:0;cursor:pointer">✕</button>
+    <button id="labprompt-install-btn" class="install-btn">Instalar app</button>
+    <button id="labprompt-install-close" class="install-close" aria-label="Fechar">✕</button>
   </div>
 </div>
 <script>
