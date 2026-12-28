@@ -724,6 +724,141 @@
         .gate-btn:hover,.install-btn:hover{transform:none}
       }
 
+
+      /* ============================================================
+         RODADA VISUAL + USO (2026-12-28) — apresentação e fluxo.
+         Identidade roxo/preto + Manrope + PRO mantida; geração de
+         prompt, gate/código e funções intactos.
+         ============================================================ */
+      :root{--muted:#d8c9f5;--faint:#b7a6d9;--line:rgba(196,181,253,.26)}
+      html{scroll-behavior:smooth}
+      body{overflow-x:hidden}
+      .wrap{padding-bottom:64px}
+      button,input,select{touch-action:manipulation}
+      :focus-visible{outline:3px solid #ffb27a;outline-offset:3px}
+      input,select{font-size:16px}
+
+      /* cabeçalho compacto + Novo vídeo */
+      .brand{gap:12px;margin-bottom:20px;padding-bottom:18px}
+      .brand>div{min-width:0;flex:1}
+      .brand-mark{width:50px;height:50px;border-radius:15px}
+      .brand-name{font-size:26px;white-space:nowrap}
+      .brand-sub{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .new-video-btn{flex:none;min-height:44px;padding:0 15px;border-radius:999px;
+        border:1px solid rgba(255,140,61,.55);background:rgba(255,106,0,.10);
+        color:#ffb27a;font-size:13.5px;font-weight:800;cursor:pointer;
+        transition:background .16s,transform .16s,color .16s}
+      .new-video-btn:hover{background:rgba(255,106,0,.20);color:#fff;transform:translateY(-1px)}
+      .new-video-btn:active{transform:scale(.97)}
+      @media (max-width:480px){
+        .wrap{padding:20px 16px 52px}
+        .brand-mark{width:44px;height:44px;border-radius:13px}
+        .brand-name{font-size:23px}
+        .brand-badge{display:none}
+        .new-video-btn{padding:0 12px;font-size:13px}
+        .mode-tabs{margin-bottom:18px}
+        .mode-tab{height:50px}
+      }
+
+      /* escolha inicial mais escaneável */
+      .style-pair{padding:20px}
+      .pair-label{font-size:12px}
+      .style-context-help{font-size:12.5px;line-height:1.45}
+      .quick-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+      .quick-picks>span{grid-column:1/-1;font-size:13px}
+      .quick-picks .chip{min-height:48px;height:auto;padding:9px 13px;text-align:left;
+        line-height:1.3;border-radius:16px}
+      .selected-info{margin-top:16px;padding:14px 16px;border:1px solid var(--line);
+        border-radius:16px;background:rgba(11,2,24,.45);font-size:14px}
+      .empty-steps{margin-top:18px;padding:19px;gap:11px}
+      .empty-step{font-size:14.5px}
+      .mode{margin-top:28px}
+      .mode-sub{font-size:14px}
+
+      /* alvos de toque ≥44px em tudo que é tocável */
+      .chip,.vo-chips .chip,.tema-toggle .chip,.funnel-suggestions .chip{
+        min-height:44px;height:auto;padding-top:9px;padding-bottom:9px}
+      .level{min-height:44px}
+      .funnel-dot{min-height:44px}
+      .kit-copy{min-height:44px;padding:10px 16px}
+      .fav .mini{width:44px;height:44px}
+      .install-close{width:44px;height:44px}
+      .install-btn,.update-btn{min-height:48px}
+      .funnel-skip,.surprise,.copy-all{min-height:44px;padding-left:8px;padding-right:8px}
+      footer a{min-height:44px}
+
+      /* funil: pergunta manda, navegação óbvia */
+      .funnel-card{padding:24px 22px}
+      .funnel-q{font-size:23px;line-height:1.25;margin-top:7px}
+      .funnel-input{height:56px;margin-top:18px}
+      .funnel-suggestions{gap:8px;margin-top:14px}
+      .funnel-nav{margin-top:24px}
+      .funnel-nav .btn{min-height:52px}
+      .funnel-nav .btn.primary{flex:1 1 180px}
+      .funnel-dots{gap:8px;margin-top:20px}
+      .funnel-dot{font-size:12.5px}
+      .personagem-box .vo-group{margin-top:14px}
+      .personagem-box .vo-chips{gap:8px}
+
+      /* resultado: prompt é a peça principal */
+      .funnel-prompt,.prompt-section{scroll-margin-top:18px}
+      .prompt-panel{padding:20px}
+      .prompt-text{font-size:15px;line-height:1.72}
+      .clip-copy-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
+      .clip-copy-btn{min-height:54px;padding:13px 16px;border:0;border-radius:16px;
+        background:linear-gradient(135deg,#ff7a1a,#ea580c);color:#fff;
+        font-size:15px;font-weight:800;box-shadow:var(--shadow-pop)}
+      .clip-copy-btn:hover{color:#fff;transform:translateY(-1px)}
+      .clip-copy-btn:active{transform:scale(.98)}
+      .prompt-copy{min-height:52px;margin-top:12px;border-radius:16px;
+        border:1px solid var(--line-strong);background:rgba(255,255,255,.05);
+        color:var(--text);box-shadow:none}
+      .prompt-copy:hover{background:rgba(139,92,246,.18)}
+      .muse-copy{border:0;color:#fff;box-shadow:0 14px 34px -14px rgba(124,58,237,.75)}
+      .copy-all-btn{min-height:48px;padding:0 18px;flex:none}
+      button.copied{background:linear-gradient(135deg,#16a34a,#15803d)!important;
+        border-color:transparent!important;color:#fff!important}
+      .toast::before{content:"✓ ";font-weight:900;color:#ffb27a}
+
+      /* tutorial / kit / nota: separados, sem competir com o prompt */
+      .flow-steps,.kit-box,.personagem-box{padding:17px 18px;border-radius:18px}
+      .flow-steps h4::before,.kit-box h4::before,.personagem-box h4::before{
+        content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+        background:var(--orange);margin-right:9px;vertical-align:1px}
+      .flow-steps ol{font-size:14px;line-height:1.7}
+      .flow-steps li+li{margin-top:5px}
+      .kit-item{padding:13px 0}
+      .kit-item p{font-size:14px}
+      .edit-note{font-size:13.5px}
+
+      /* catálogo */
+      .styles{margin-top:52px;padding-top:36px}
+      .styles-sub{font-size:14.5px}
+      .search-input{height:52px}
+      .style-card{padding:18px}
+      .style-desc{font-size:14.5px}
+      .style-uso{color:var(--muted)}
+
+      /* celular fraco: fundo animado mais leve */
+      @media (max-width:640px){
+        body::before{inset:-18%;animation-duration:30s}
+        .funnel-card{padding:21px 18px}
+        .prompt-panel{padding:18px 16px}
+        .funnel-prompt-head{align-items:flex-start}
+        .funnel-prompt-head h3{flex:1 1 180px}
+      }
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        .new-video-btn,.clip-copy-btn{transition:none}
+        .new-video-btn:hover,.clip-copy-btn:hover{transform:none}
+      }
+
+      .funnel-dots{display:grid;grid-template-columns:1fr 1fr}
+      .funnel-dot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+      @media (max-width:480px){
+        .funnel-prompt-head h3{flex-basis:100%}
+        .copy-all-btn{margin-left:auto}
+      }
     </style>
   </head>
   <body>
@@ -733,9 +868,10 @@
              alt="Logo do Lab Prompt: frasco de laboratório laranja com play branco dentro" />
         <div>
           <h1 class="brand-name">Lab <span>Prompt</span></h1>
-          <p class="brand-sub">50 estilos de vídeo + imagem · prompt pronto</p>
+          <p class="brand-sub">50 estilos de vídeo + imagem</p>
         </div>
         <span class="brand-badge" aria-hidden="true">PRO</span>
+        <button class="new-video-btn" id="new-video" type="button">+ Novo vídeo</button>
       </header>
 
       <div class="mode-tabs" role="group" aria-label="Vídeo ou imagem">
@@ -771,7 +907,7 @@
 
       <section class="mode" id="mode-empty" aria-label="Como funciona">
         <div class="empty-steps">
-          <div class="empty-step"><b>1</b><span><strong>Escolhe estilo e contexto</strong> ali em cima, um do lado do outro.</span></div>
+          <div class="empty-step"><b>1</b><span><strong>Escolhe estilo e contexto</strong> ali em cima.</span></div>
           <div class="empty-step"><b>2</b><span><strong>Responde o funil daquele estilo</strong> — cada formato tem as perguntas certas dele, em poucos passos.</span></div>
           <div class="empty-step"><b>3</b><span><strong>Copia o prompt pronto</strong>, já montado das tuas respostas, e cola no Flow (um clipe por vez) ou no Muse pra produzir.</span></div>
         </div>
@@ -919,7 +1055,7 @@
             <button class="prompt-copy muse-copy" id="prompt-copy-muse" type="button">Copiar pro Muse</button>
             <button class="prompt-copy" id="prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-              Copiar prompt
+              Copiar tudo
             </button>
           </div>
         </div>
@@ -949,9 +1085,9 @@
         <div class="funnel-prompt" id="funnel-prompt">
           <div class="funnel-prompt-head">
             <h3 id="funnel-prompt-title">Prompt pronto</h3>
-            <button class="btn primary" id="funnel-copy-prompt" type="button" style="flex:0 1 auto">
+            <button class="btn copy-all-btn" id="funnel-copy-prompt" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>
-              Copiar prompt
+              Copiar tudo
             </button>
           </div>
           <div class="prompt-panel">
@@ -980,8 +1116,7 @@
       <section class="styles" id="styles-section" aria-label="Estilos de vídeo com IA">
         <h2>Estilos de <span>vídeo</span></h2>
         <p class="styles-sub">
-          O catálogo completo pra explorar: busca, filtra por categoria e toca num card —
-          o estilo sobe pro topo com o contexto e o funil dele, pronto pra responder e copiar o prompt.
+          Busca, filtra por categoria e toca num card pra usar o estilo.
         </p>
 
         <div class="styles-controls">
@@ -3628,7 +3763,7 @@
           $("funnel-title").innerHTML = "Funil — <span></span>";
           $("funnel-title").querySelector("span").textContent = s.n;
           $("funnel-sub").textContent =
-            "Responde as perguntas desse formato, uma de cada vez — o prompt aqui embaixo nasce das tuas respostas e do contexto escolhido lá em cima.";
+            "Responde uma pergunta de cada vez. O prompt nasce das tuas respostas.";
           renderFunnel();
           renderPersonagemBox();
           syncFunnelPrompt();
@@ -3901,6 +4036,32 @@
       selectStyle(-1);
       $("top-context-select").addEventListener("change", onTopContextChange);
 
+
+      var newVideoBtn = $("new-video");
+      if (newVideoBtn) newVideoBtn.addEventListener("click", function () {
+        styleState.answers = {};
+        styleState.step = 0;
+        styleState.cat = "Todas";
+        styleState.q = "";
+        styleState.personagem = { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" };
+        videoOpts.texto = "sem"; videoOpts.formato = "9:16 vertical";
+        videoOpts.duracao = "Sem limite · automático"; videoOpts.tom = "Natural";
+        ["texto", "formato", "duracao", "tom"].forEach(function (k) { applyOpt(k, videoOpts[k]); });
+        ["style-search", "friend-name", "humor-tema", "img-assunto", "img-extra", "img-texto-val"].forEach(function (id) {
+          var el = $(id);
+          if (el) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
+        Array.prototype.forEach.call($("style-chips").children, function (c) {
+          c.setAttribute("aria-pressed", c.textContent === "Todas" ? "true" : "false");
+        });
+        var tabVideo = $("tab-video");
+        if (tabVideo) tabVideo.click();
+        selectStyle(-1);
+        renderStyleCards();
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        toast("Pronto pra um novo vídeo.");
+      });
+
       $("generate").addEventListener("click", generateAnimated);
       $("copy").addEventListener("click", function () {
         if (state.current) copyText(premiseText(state.current), "Premissa copiada. Marcha produzir.");
@@ -4111,6 +4272,28 @@
   $("tab-video").addEventListener("click", function(){ setMode(false); });
   $("tab-image").addEventListener("click", function(){ setMode(true); });
   render();
+})();
+</script>
+
+
+<script>
+(function(){
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest(
+      ".clip-copy-btn,.kit-copy,.prompt-copy,#funnel-copy-prompt,#img-copy,#copy,#copy-prompt,#copy-all");
+    if (!b || b.dataset.copiedBusy) return;
+    b.dataset.copiedBusy = "1";
+    var html = b.innerHTML;
+    setTimeout(function(){
+      b.classList.add("copied");
+      b.textContent = "✓ Copiado!";
+      setTimeout(function(){
+        b.classList.remove("copied");
+        b.innerHTML = html;
+        delete b.dataset.copiedBusy;
+      }, 1600);
+    }, 60);
+  });
 })();
 </script>
 
