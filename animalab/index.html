@@ -831,6 +831,26 @@
       .kit-item p{font-size:14px}
       .edit-note{font-size:13.5px}
 
+      /* destinos de cópia (2026-12-28): Muse, Claude, Antigravity, YouTube Create */
+      .dest-box{margin-top:16px;padding:15px 16px 16px;border:1px solid var(--line);
+        border-radius:18px;background:rgba(11,2,24,.45)}
+      .dest-box h4{margin:0 0 11px;font-size:13px;font-weight:800;letter-spacing:.06em;
+        text-transform:uppercase;color:var(--violet-soft)}
+      .dest-box h4::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+        background:var(--orange);margin-right:9px;vertical-align:1px}
+      .dest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .dest-btn{min-height:56px;padding:10px 12px;border-radius:16px;cursor:pointer;
+        border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--text);
+        font-size:14.5px;font-weight:800;line-height:1.25;text-align:center;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        transition:background .16s,transform .16s,border-color .16s}
+      .dest-btn small{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+      .dest-btn:hover{background:rgba(139,92,246,.18);transform:translateY(-1px)}
+      .dest-btn:active{transform:scale(.98)}
+      .dest-btn.muse-dest{border:0;color:#fff;box-shadow:0 14px 34px -14px rgba(124,58,237,.75)}
+      .dest-btn.muse-dest small{color:rgba(255,255,255,.85)}
+      @media (prefers-reduced-motion:reduce){.dest-btn{transition:none}.dest-btn:hover{transform:none}}
+
       /* catálogo */
       .styles{margin-top:52px;padding-top:36px}
       .styles-sub{font-size:14.5px}
@@ -1052,7 +1072,15 @@
             <p class="edit-note" id="prompt-edit-note"></p>
             <div class="flow-steps" id="prompt-tutorial"></div>
             <div class="kit-box" id="prompt-kit"></div>
-            <button class="prompt-copy muse-copy" id="prompt-copy-muse" type="button">Copiar pro Muse</button>
+            <div class="dest-box">
+              <h4>Copiar pra outro app</h4>
+              <div class="dest-grid">
+                <button class="dest-btn muse-copy muse-dest" id="prompt-copy-muse" type="button">Copiar pro Muse</button>
+                <button class="dest-btn" id="prompt-copy-claude" type="button">Copiar pro Claude</button>
+                <button class="dest-btn" id="prompt-copy-antigravity" type="button">Copiar pro Antigravity</button>
+                <button class="dest-btn" id="prompt-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="prompt-youtube-count">até 900 caracteres</small></button>
+              </div>
+            </div>
             <button class="prompt-copy" id="prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar tudo
@@ -1096,7 +1124,15 @@
             <p class="edit-note" id="funnel-edit-note"></p>
             <div class="flow-steps" id="funnel-tutorial"></div>
             <div class="kit-box" id="funnel-kit"></div>
-            <button class="prompt-copy muse-copy" id="funnel-copy-muse" type="button">Copiar pro Muse</button>
+            <div class="dest-box">
+              <h4>Copiar pra outro app</h4>
+              <div class="dest-grid">
+                <button class="dest-btn muse-copy muse-dest" id="funnel-copy-muse" type="button">Copiar pro Muse</button>
+                <button class="dest-btn" id="funnel-copy-claude" type="button">Copiar pro Claude</button>
+                <button class="dest-btn" id="funnel-copy-antigravity" type="button">Copiar pro Antigravity</button>
+                <button class="dest-btn" id="funnel-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="funnel-youtube-count">até 900 caracteres</small></button>
+              </div>
+            </div>
             <button class="prompt-copy" id="funnel-prompt-copy" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               Copiar prompt
@@ -1178,6 +1214,15 @@
         </div>
         <div class="prompt-panel" style="margin-top:12px">
           <p class="prompt-text" id="img-prompt-text"></p>
+        </div>
+            <div class="dest-box">
+          <h4>Copiar pra outro app</h4>
+          <div class="dest-grid">
+            <button class="dest-btn muse-copy muse-dest" id="img-copy-muse" type="button">Copiar pro Muse</button>
+            <button class="dest-btn" id="img-copy-claude" type="button">Copiar pro Claude</button>
+            <button class="dest-btn" id="img-copy-antigravity" type="button">Copiar pro Antigravity</button>
+            <button class="dest-btn" id="img-copy-youtube" type="button"><span>Copiar pro YouTube Create</span><small id="img-youtube-count">até 900 caracteres</small></button>
+          </div>
         </div>
         <p class="edit-note" id="img-edit-note"></p>
         <div class="flow-steps"><h4>Como usar</h4><ol>
@@ -1698,6 +1743,7 @@
         lastHumorParts = parts;
         renderTutorial("prompt-tutorial", parts.tutorial);
         renderKit("prompt-kit", parts.kit);
+        syncDestCount("prompt", parts);
         var s = selectedStyle();
         $("prompt-sub").textContent = s
           ? "Um clipe por vez no Flow/Veo (ou no Muse), no estilo " + s.n
@@ -3413,7 +3459,7 @@
             b.addEventListener("click", function () {
               pg[key] = o[0];
               renderPersonagemBox();
-              syncFunnelPrompt();
+              syncFunnelPrompt(); syncPrompt();
             });
             chips.appendChild(b);
           });
@@ -3525,6 +3571,148 @@
         lines.push("Sem texto gerado dentro das cenas; título e legenda entram na edição. Entrega o vídeo pronto.");
         return lines.join("\n");
       }
+
+      /* ===== destinos de cópia (2026-12-28): Claude, Antigravity, YouTube Create =====
+         Tetos adotados: Claude/Antigravity 8.000 caracteres (conservador, sem limite
+         rígido publicado); YouTube Create 880 (limite oficial 900, margem de segurança). */
+      function capDestino(text, limit) {
+        if (text.length <= limit) return text;
+        var lines = text.split("\n");
+        /* corta linhas opcionais do fim, nunca linha com fala/texto exato entre aspas */
+        for (var i = lines.length - 1; i > 0 && lines.join("\n").length > limit; i--) {
+          if (lines[i].indexOf("\u201c") === -1) lines.splice(i, 1);
+        }
+        var out = lines.join("\n");
+        while (out.length > limit) {
+          var ls = out.split("\n"), idx = -1, maior = 0;
+          ls.forEach(function (l, j) {
+            if (j > 0 && l.indexOf("\u201c") === -1 && l.length > maior) { maior = l.length; idx = j; }
+          });
+          if (idx === -1) break;
+          ls[idx] = trimWords(ls[idx], Math.max(4, ls[idx].split(/\s+/).length - 4));
+          out = ls.join("\n");
+        }
+        return out;
+      }
+      function destinoPrompt(kind, s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit, voz) {
+        var lines = [
+          kind === "claude"
+            ? "Claude, produz um vídeo vertical 1080x1920 (9:16) no estilo " + s.n + ", usando código/artefato e as ferramentas que tiveres aqui. Entrega o vídeo pronto pra postar, não só o roteiro."
+            : "Antigravity, cria um projeto novo no meu PC e renderiza um vídeo vertical 1080x1920 (9:16, 24fps) no estilo " + s.n + ", pronto pra postar.",
+          "Visual: " + visual + ". Tom " + videoOpts.tom.toLowerCase() + ".",
+          "Cenário: " + cena + ".",
+          rotuloPessoa + ": " + pessoa + " (mesma aparência e mesma roupa em todas as cenas).",
+          "Câmera: " + camera + "."
+        ];
+        if (falas && voz) {
+          lines.push("Voz (a mesma em todas as cenas): " +
+            voz.replace(/^mesmas? voz(?:es)? em todos os clipes: /, "") + ".");
+        }
+        lines.push("Roteiro por cena:");
+        acoes.forEach(function (acao, i) {
+          lines.push("Cena " + (i + 1) + ": " + acao + ". " +
+            (falas ? "Fala exata, somente isto: \u201c" + falas[i] + "\u201d"
+                   : "Sem fala: só som ambiente, SFX e música do estilo."));
+        });
+        lines.push("Edição: legenda palavra a palavra, título grande nos 3s iniciais: \u201c" +
+          kit.titulo.toUpperCase() + "\u201d. Capa vertical com o personagem em destaque e o título legível.");
+        lines.push(kind === "claude"
+          ? "Se não tiveres geração de vídeo aqui, monta a animação por código (cenas animadas, narração e legendas sincronizadas) no mesmo formato e entrega o arquivo final. Sem texto gerado dentro das cenas; título e legenda entram na edição. Não adiciona fala nem CTA além do roteiro."
+          : "Implementação: cria os arquivos do projeto (cenas/animação por código, narração ou legendas sincronizadas com as falas exatas, música e SFX do estilo em volume baixo), renderiza o MP4 final e a capa vertical, confere o resultado (quadro, legenda e sincronia) antes de entregar e me diz o caminho dos arquivos. Sem texto gerado dentro das cenas; título e legenda entram na edição. Não adiciona fala nem CTA além do roteiro.");
+        return capDestino(lines.join("\n"), 8000);
+      }
+      /* YouTube Create: cena única de até 10s, prompt curto (teto 880 de 900 oficiais).
+         Fala principal fundida de frases inteiras (gancho + prova/meio + fecho/CTA),
+         nunca cortada no meio; o corte de tamanho encolhe visual/cenário/ação antes. */
+      function frasesDe(f) {
+        return ((f || "").match(/[^.!?]+[.!?]+/g) || [f]).map(function (x) { return x.trim(); }).filter(Boolean);
+      }
+      function youtubeFala(s, falas) {
+        if (!falas || !falas.length) return null;
+        var primeira = frasesDe(falas[0])[0];
+        var ultimaFala = frasesDe(falas[falas.length - 1]);
+        var ultima = ultimaFala[ultimaFala.length - 1];
+        function palavras(x) { return x.split(/\s+/).filter(Boolean).length; }
+        if (falas.length === 1 && palavras(falas[0]) <= 26) return falas[0];
+        var partes = primeira === ultima ? [ultima] : [primeira, ultima];
+        var meio = s.c === "Produto/Venda" ? ultimaFala[0]
+          : falas.length >= 3 ? frasesDe(falas[1])[0] : null;
+        if (meio && meio !== primeira && meio !== ultima &&
+            palavras(partes.join(" ")) + palavras(meio) <= 26) {
+          partes.splice(1, 0, meio);
+        }
+        var out = partes.join(" ");
+        if (palavras(out) > 26 && partes.length > 1) out = ultima; /* fecho/CTA manda */
+        return out;
+      }
+      function youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, voz) {
+        var fala = youtubeFala(s, falas);
+        var vozCurta = "";
+        if (voz) {
+          var vg = voz.match(/voz (feminina|masculina) brasileira(?: de uns (\d+) anos)?/);
+          if (vg) vozCurta = "voz " + vg[1] + " pt-BR" + (vg[2] ? " de uns " + vg[2] + " anos" : "");
+          else if (/narrador/.test(voz)) vozCurta = "voz de narrador pt-BR, timbre médio-grave";
+          else vozCurta = trimWords(voz.replace(/^mesmas? voz(?:es)? em todos os clipes: /, ""), 8);
+        }
+        function visualCurto(maxWords) {
+          var segs = visual.split(", "), out = "", total = 0;
+          for (var i = 0; i < segs.length; i++) {
+            var n = segs[i].split(/\s+/).length;
+            if (out && total + n > maxWords) break;
+            out = out ? out + ", " + segs[i] : segs[i]; total += n;
+          }
+          return trimWords(out, maxWords);
+        }
+        var acoesSel = acoes.length <= 2 ? acoes.slice()
+          : [acoes[0], acoes[Math.floor(acoes.length / 2)], acoes[acoes.length - 1]];
+        var niveis = [
+          { visual: 12, cena: 14, pessoa: 22, acao: 14, voz: true, tom: true },
+          { visual: 8, cena: 10, pessoa: 18, acao: 10, voz: true, tom: false },
+          { visual: 0, cena: 8, pessoa: 16, acao: 8, voz: false, tom: false },
+          { visual: 0, cena: 0, pessoa: 14, acao: 7, voz: false, tom: false }
+        ];
+        function build(lv) {
+          var lines = [];
+          lines.push(videoOpts.formato.indexOf("16:9") === 0
+            ? "Vídeo horizontal 16:9, até 10s, cena única contínua sem cortes."
+            : "Vídeo vertical 9:16, até 10s, cena única contínua sem cortes.");
+          lines.push("Estilo " + s.n + (lv.visual ? ": " + visualCurto(lv.visual) : "") +
+            (lv.tom ? ". Tom " + videoOpts.tom.toLowerCase() : "") + ".");
+          lines.push(rotuloPessoa + ": " + trimWords(pessoa.replace(/, original$/, ""), lv.pessoa) +
+            (rotuloPessoa === "Personagem" ? ", mesma aparência/roupa sempre." : ", sem mudar o tempo todo."));
+          if (lv.cena) lines.push("Cenário: " + trimWords(cena, lv.cena) + ".");
+          lines.push("Ação: " + acoesSel.map(function (a, ai) {
+            var orc = ai === acoesSel.length - 1 && acoesSel.length > 1 ? lv.acao + 4
+              : acoesSel.length > 1 ? lv.acao - Math.ceil(4 / (acoesSel.length - 1)) : lv.acao;
+            return trimWords(a.replace(/\.$/, ""), Math.max(6, orc));
+          }).join("; depois ") + ".");
+          lines.push(fala
+            ? "Fala exata (pt-BR), só isto: \u201c" + fala + "\u201d" +
+              (lv.voz && vozCurta ? " (" + vozCurta + ")" : "") + "."
+            : "Sem fala: só som ambiente, SFX e música do estilo.");
+          lines.push(videoOpts.texto === "com"
+            ? (headline
+                ? "Texto grande no topo, exatamente: \u201c" + trimWords(headline, 6).toUpperCase() + "\u201d. Nenhum outro texto."
+                : "Legenda curta da fala no rodapé. Nenhum outro texto.")
+            : "Sem texto na tela.");
+          return lines.join("\n");
+        }
+        for (var i = 0; i < niveis.length; i++) {
+          var txt = build(niveis[i]);
+          if (txt.length <= 880) return txt;
+        }
+        var ultimo = build(niveis[niveis.length - 1]).split("\n");
+        ultimo.splice(1, 1); /* emergência: sai a linha de estilo, fala e personagem ficam */
+        return ultimo.join("\n");
+      }
+      function syncDestCount(prefix, parts) {
+        if (!parts || !parts.youtube) return;
+        var btn = $(prefix + "-copy-youtube");
+        if (btn) btn.dataset.ytCount = String(parts.youtube.length);
+        var el = $(prefix + "-youtube-count");
+        if (el) el.textContent = "até 900 caracteres \u00b7 " + parts.youtube.length + "/880";
+      }
+
       var lastFunnelParts = null, lastHumorParts = null;
       function stylePromptParts(s) {
         var ctx = selectedStyleContext(s);
@@ -3614,13 +3802,17 @@
           note = note.charAt(0).toLowerCase() + note.slice(1);
         }
         var kit = kitDePostagem(s, filled, headline, cta, falas, pessoa, cena);
+        var vozDestino = falas ? voiceLock(s, pessoa, rotuloPessoa) : null;
         return {
           prompt: blocks.join("\n\n"),
           note: note,
           clips: clipTexts,
           tutorial: tutorialSteps(clipes),
           kit: kit,
-          muse: musePrompt(s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit)
+          muse: musePrompt(s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit),
+          claude: destinoPrompt("claude", s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit, vozDestino),
+          antigravity: destinoPrompt("antigravity", s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit, vozDestino),
+          youtube: youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, vozDestino)
         };
       }
       function stylePrompt(s) { return stylePromptParts(s).prompt; }
@@ -3642,6 +3834,7 @@
         lastFunnelParts = parts;
         renderTutorial("funnel-tutorial", parts.tutorial);
         renderKit("funnel-kit", parts.kit);
+        syncDestCount("funnel", parts);
       }
 
       /* ---------- topo universal: estilo + contexto ---------- */
@@ -3766,7 +3959,7 @@
             "Responde uma pergunta de cada vez. O prompt nasce das tuas respostas.";
           renderFunnel();
           renderPersonagemBox();
-          syncFunnelPrompt();
+          syncFunnelPrompt(); syncPrompt();
         }
         renderStyleCards();
         if (opts.scroll) {
@@ -3823,7 +4016,7 @@
         input.addEventListener("input", function () {
           answers[step] = input.value;
           if (q.key) applyOpt(q.key, input.value);
-          syncFunnelPrompt();
+          syncFunnelPrompt(); syncPrompt();
           syncSuggestionState(card, input.value);
           syncFunnelProgress(funnel, answers, step);
         });
@@ -3845,7 +4038,7 @@
               answers[step] = chipText;
               if (q.key) applyOpt(q.key, chipText);
               input.value = chipText;
-              syncFunnelPrompt();
+              syncFunnelPrompt(); syncPrompt();
               syncSuggestionState(card, chipText);
               syncFunnelProgress(funnel, answers, step);
             });
@@ -4080,6 +4273,20 @@
       $("prompt-copy-muse").addEventListener("click", function () {
         if (lastHumorParts) copyText(lastHumorParts.muse, "Prompt pro Muse copiado. Cola no Muse.");
       });
+      function bindDestinos(prefix, getParts) {
+        [["claude", "Claude"], ["antigravity", "Antigravity"], ["youtube", "YouTube Create"]]
+          .forEach(function (d) {
+            $(prefix + "-copy-" + d[0]).addEventListener("click", function () {
+              var parts = getParts();
+              if (!parts) return;
+              copyText(parts[d[0]], d[0] === "youtube"
+                ? "Prompt pro YouTube Create copiado (" + parts.youtube.length + " caracteres). Cola no YouTube Create."
+                : "Prompt pro " + d[1] + " copiado. Cola no " + d[1] + ".");
+            });
+          });
+      }
+      bindDestinos("prompt", function () { return lastHumorParts; });
+      bindDestinos("funnel", function () { return lastFunnelParts; });
       $("funnel-prompt-copy").addEventListener("click", copyFunnelPrompt);
       function setTemaMode(usePremise) {
         styleState.usePremise = usePremise;
@@ -4212,6 +4419,96 @@
     }
     return linhas.join("\n");
   }
+
+  /* destinos de cópia da imagem (2026-12-28): YouTube Create (Nano Banana) pede
+     prompt em inglês e tem limite oficial de 900 caracteres — teto adotado 880,
+     com a estrutura em inglês e o assunto como a pessoa digitou. Claude/
+     Antigravity/Muse recebem o pedido de imagem completo (teto 8.000). */
+  function imgCap(text, limit){
+    if (text.length <= limit) return text;
+    var cut = text.slice(0, limit);
+    var sp = cut.lastIndexOf(" ");
+    return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:]$/, "") + ".";
+  }
+  function imgYoutubePrompt(){
+    var assunto = $("img-assunto").value.trim();
+    var extra = $("img-extra").value.trim();
+    var ASSUNTO_DEF = {capa:"boneco 3D chocado apontando pra câmera, boca aberta",
+      produto:"tênis de corrida branco com detalhes laranja, visto de lado",
+      personagem:"menino de boné vermelho e moletom azul, sorrindo",
+      cenario:"bar de churrasco à noite, luzes penduradas e fumaça da grelha",
+      logo:"frasco de laboratório com botão de play dentro",
+      post:"criador gravando vídeo no quarto com ring light"};
+    var BASE_EN = {
+      capa:"Eye-catching vertical video thumbnail, one big character in the foreground with an exaggerated expression, simple composition readable at small size, high contrast, saturated colors, clean space around the character",
+      produto:"Commercial product photo in high resolution, whole product centered, soft professional lighting, natural shadows, sharp details and texture, online store ad look",
+      personagem:"Full-body character, clear expressive pose, consistent memorable design, simple background that does not steal attention, clean outline, ready to reuse across scenes",
+      cenario:"Empty detailed background scene, perspective with depth, cinematic lighting, no characters, free space in the center for the subject later",
+      logo:"Simple vector logo, one unique symbol recognizable at small size, clean geometric shapes, no fine details, solid flat background, professional flat design",
+      post:"Instagram post image with balanced composition, clear focal point, colors that stop the scroll, breathing room at the edges so nothing gets cropped"};
+    var VISUAL_EN = {"Foto realista":"realistic photo","3D toy / diorama":"3D toy diorama",
+      "Anime 2D":"2D anime","Ilustração flat":"flat illustration",
+      "Cinematográfico":"cinematic","Render 3D":"3D render"};
+    var base = BASE_EN[state.style.id] || BASE_EN.post;
+    var detalhes = extra || "beautiful light, vivid colors, clean composition";
+    function build(b, d){
+      var linhas = [
+        "Create an image: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".",
+        b + ".",
+        "Details: " + d + ".",
+        "Visual style: " + (VISUAL_EN[state.visual] || state.visual) + ", format " + state.ratio +
+          ", high resolution, sharp image."
+      ];
+      if (state.texto === "com") {
+        var tx = $("img-texto-val").value.trim();
+        linhas.push('On-screen text: write exactly "' + (tx || "OLHA ISSO!") +
+          '" in large bold readable letters, perfect spelling, no other text, letters or numbers in the image.');
+      } else {
+        linhas.push("No text, letters, numbers, logos or watermarks in the image.");
+      }
+      return linhas.join("\n");
+    }
+    function trimW(s2, max){
+      var w = s2.trim().split(/\s+/).filter(Boolean);
+      return w.slice(0, max).join(" ").replace(/[,;:]$/, "");
+    }
+    var txt = build(base, detalhes);
+    var dw = detalhes.split(/\s+/).length, bw = base.split(/\s+/).length;
+    while (txt.length > 880 && dw > 4) { dw -= 3; txt = build(base, trimW(detalhes, dw)); }
+    while (txt.length > 880 && bw > 8) { bw -= 4; txt = build(trimW(base, bw), trimW(detalhes, Math.max(dw, 4))); }
+    return txt.length <= 880 ? txt : imgCap(txt, 880);
+  }
+  function imgDestinoPrompt(kind){
+    if (kind === "youtube") return imgYoutubePrompt();
+    var pedido = buildPrompt();
+    var intro = kind === "claude"
+      ? "Claude, cria esta imagem pra mim aqui (gera a imagem, não só descreve) e entrega pronta pra baixar/postar:"
+      : kind === "antigravity"
+      ? "Antigravity, gera esta imagem no meu PC, salva o arquivo final (PNG ou JPG) no projeto e me diz o caminho:"
+      : "Muse, cria esta imagem pra mim e entrega pronta pra baixar/postar:";
+    return imgCap(intro + "\n" + pedido, 8000);
+  }
+  function updateImgYoutubeCount(){
+    var el = $("img-youtube-count");
+    if (el) el.textContent = "até 900 caracteres \u00b7 " + imgYoutubePrompt().length + "/880";
+  }
+  function copyImgDestino(text, msg){
+    function done(){
+      var tt = $("toast"); if(!tt) return;
+      tt.textContent = msg; tt.classList.add("show");
+      setTimeout(function(){ tt.classList.remove("show"); }, 2600);
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
   function render(){
     chips($("img-styles"), STYLES, function(){return state.style.id;}, function(it){
       state.style = it; state.ratio = it.ratio;
@@ -4227,6 +4524,7 @@
     });
     $("img-texto-wrap").hidden = state.texto !== "com";
     $("img-prompt-text").textContent = buildPrompt();
+    updateImgYoutubeCount();
     var imgNote = $("img-edit-note");
     if (imgNote) {
       imgNote.innerHTML = "";
@@ -4242,7 +4540,7 @@
     b.addEventListener("click", function(){ state.texto = b.getAttribute("data-val"); render(); });
   });
   ["img-assunto","img-extra","img-texto-val"].forEach(function(id){
-    $(id).addEventListener("input", function(){ $("img-prompt-text").textContent = buildPrompt(); });
+    $(id).addEventListener("input", function(){ $("img-prompt-text").textContent = buildPrompt(); updateImgYoutubeCount(); });
   });
   $("img-copy").addEventListener("click", function(){
     var text = buildPrompt();
@@ -4262,6 +4560,16 @@
       ta.remove();
     }
   });
+  [["img-copy-muse","muse","Muse"],["img-copy-claude","claude","Claude"],
+   ["img-copy-antigravity","antigravity","Antigravity"],["img-copy-youtube","youtube","YouTube Create"]]
+  .forEach(function(d){
+    $(d[0]).addEventListener("click", function(){
+      var text = imgDestinoPrompt(d[1]);
+      copyImgDestino(text, d[1] === "youtube"
+        ? "Prompt de imagem pro YouTube Create copiado (" + text.length + " caracteres). Cola no YouTube Create."
+        : "Pedido de imagem pro " + d[2] + " copiado. Cola no " + d[2] + ".");
+    });
+  });
   function setMode(image){
     document.querySelector("main.wrap").classList.toggle("img-mode", image);
     $("mode-image").hidden = !image;
@@ -4280,7 +4588,7 @@
 (function(){
   document.addEventListener("click", function(ev){
     var b = ev.target.closest && ev.target.closest(
-      ".clip-copy-btn,.kit-copy,.prompt-copy,#funnel-copy-prompt,#img-copy,#copy,#copy-prompt,#copy-all");
+      ".clip-copy-btn,.kit-copy,.prompt-copy,.dest-btn,#funnel-copy-prompt,#img-copy,#copy,#copy-prompt,#copy-all");
     if (!b || b.dataset.copiedBusy) return;
     b.dataset.copiedBusy = "1";
     var html = b.innerHTML;
@@ -4290,6 +4598,10 @@
       setTimeout(function(){
         b.classList.remove("copied");
         b.innerHTML = html;
+        var c = b.querySelector('[id$="-youtube-count"]');
+        if (c && b.dataset.ytCount) {
+          c.textContent = "até 900 caracteres \u00b7 " + b.dataset.ytCount + "/880";
+        }
         delete b.dataset.copiedBusy;
       }, 1600);
     }, 60);
