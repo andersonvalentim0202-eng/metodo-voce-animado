@@ -1942,9 +1942,9 @@
                 "u": "Vender",
                 "p": false,
                 "dur": "20–40s",
-                "v": "Pessoa original realista, ambiente doméstico/loja comum, luz de celular, produto na mão.",
-                "cam": "Selfie levemente instável, enquadramento de celular, cortes jump-cut naturais.",
-                "r": "Problema nos 2s → demonstração na mão → resultado → CTA 'saiba mais'. Sem promessa de resultado garantido.",
+                "v": "Pessoa original realista, ambiente real onde o produto é usado/vendido, luz de celular, produto visível em uso real.",
+                "cam": "Selfie levemente instável, enquadramento de celular, plano contínuo sem cortes dentro do clipe.",
+                "r": "Problema nos 2s → prova demonstrada em uso real → resultado → CTA final das respostas. Sem promessa de resultado garantido.",
                 "nar": "Fala humanizada com emoção e pausas, como quem conta pra amiga; nunca locutor.",
                 "e": "Legenda palavra a palavra, sem produção demais — parecer anúncio mata o formato."
         },
@@ -2751,7 +2751,17 @@
         return tpl.replace(/\{(\d+):([^}]+)\}/g, function (_, n, blank) {
           var a = ((answers || [])[Number(n) - 1] || "").trim();
           if (a) return plain ? a : escapeHtml(a);
-          return plain ? "[" + blank + "]" : '<span class="blank">' + escapeHtml(blank) + "</span>";
+          if (!plain) return '<span class="blank">' + escapeHtml(blank) + "</span>";
+          var defs = { "situação proibida": "fazer o proibido", "personagem": "o boneco",
+            "situação absurda": "uma situação absurda", "como piora": "piora tudo",
+            "personagens blocados": "os blocados", "situação reconhecível": "uma confusão do dia a dia",
+            "boneco palito": "o boneco palito", "personagens da piada": "os personagens",
+            "setup da piada": "uma piada clássica", "objeto falante": "o objeto",
+            "reclamação": "tô cansado disso", "personagens": "os personagens",
+            "conflito cotidiano": "uma discussão boba", "quem conta": "eu",
+            "relato absurdo": "um relato absurdo", "personagem vintage": "o personagem vintage",
+            "gag visual": "uma gag impossível" };
+          return defs[blank] || "a situação";
         });
       }
       function syncFunnelHeadline() {
@@ -2794,44 +2804,224 @@
         return styleState.answers[i];
       }
 
+      /* ===== prompt profissional (2026-12-28): sem lacuna, fala exata
+         dimensionada pela duração, CTA único, encenação adaptada ===== */
+      function cleanAns(a) {
+        return (a || "").trim().replace(/^[“"'‘]+/, "").replace(/[”"'’.!?]+$/, "").trim();
+      }
+      function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+      function trimWords(s, max) {
+        var w = (s || "").trim().split(/\s+/).filter(Boolean);
+        var cut = w.slice(0, max);
+        while (cut.length > 2 && /^(e|com|de|do|da|dos|das|que|pra|para|um|uma|o|a|os|as|no|na|em|ao|à|seu|sua)$/i.test(cut[cut.length - 1])) cut.pop();
+        return cut.join(" ").replace(/[,;:]+$/, "");
+      }
+      function wordBudget() {
+        var n = parseInt(videoOpts.duracao, 10) || 8;
+        return Math.max(12, Math.round(n * 2.5)); /* 8s ≈ até ~20 palavras */
+      }
+      function defaultAnswer(s, q, ctx) {
+        var label = q.label.toLowerCase();
+        if (/cta|end card/.test(label)) return "Saiba Mais";
+        if (/compartilhar|manda|grupo/.test(label)) return "manda pra quem vai se identificar na hora";
+        if (/coment/.test(label)) return "comenta tua resposta aí embaixo";
+        if (/salvamento/.test(label)) return "salva pra fazer depois";
+        if (/prova|teste prova|demonstra/.test(label)) return "demonstração concreta em uso real, mostrando o antes e o depois lado a lado, sem promessa de resultado garantido";
+        if (/material|textura/.test(label)) return "gelo transparente e mel dourado em macro, textura brilhando na luz";
+        if (/qual som|som manda|som ambiente/.test(label)) return "som limpo e alto do material sendo cortado bem de perto";
+        if (/clima de cores/.test(label)) return "cores suaves, luz macia e fundo limpo";
+        if (/punchline|final|termina|fecha|conclusão|lição|moral|veredito|resultado final|desfecho|gancho|frase/.test(label)) return "fecha com reação forte olhando pra câmera e uma frase curta que dá vontade de compartilhar";
+        if (/\bdor\b|problema do cliente|problema ele promete/.test(label)) return "o problema que o cliente sente todo dia e quer resolver rápido";
+        if (/produto|oferta|o que você cria|o que vai se transformar|peça ou look|prato/.test(label)) return "um produto simples e útil do dia a dia, fácil de demonstrar em uso real";
+        if (/reviravolta|virada|piora|escala|consequência|descobre|exagero|variação|obstáculo/.test(label)) return "a situação piora de um jeito inesperado e todo mundo percebe ao mesmo tempo";
+        if (/conflito|situação|setup|premissa|tema|conceito|dado|pergunta|regra|entidade|mistério|caso|passagem|evento|simulação|material|cena|história/.test(label)) return "uma situação reconhecível do dia a dia brasileiro, com um detalhe estranho que prende a atenção nos 2 primeiros segundos";
+        if (/quem|personagem|protagonista|modelo|objeto|fruta|boneco|relato|conta/.test(label)) {
+          if (s.c === "Humor") return "dois amigos brasileiros de uns 30 anos, roupa simples sem logo, um sempre topa tudo";
+          if (s.c === "Produto/Venda") return "mulher brasileira de uns 32 anos, camiseta simples sem logo, cabelo preso, jeito natural de cliente de verdade";
+          return "um brasileiro comum de uns 35 anos, roupa simples sem logo, expressão cansada mas determinada";
+        }
+        if (/onde|cenário|ambiente|clima|gravação/.test(label)) return ctx ? ctx.frase : "ambiente brasileiro comum e reconhecível, luz natural, cenário simples e realista";
+        var ex = q.ph.replace(/^Ex\.:\s*/, "").trim();
+        if (ex) return ex.split("/")[0].trim();
+        return "direção concreta e simples, encenada na tela sem explicação longa";
+      }
+      function productStaging(s, produto, prova, ctx) {
+        var p = normText(produto || "");
+        var mulher = "mulher brasileira de uns 32 anos, camiseta simples sem logo, cabelo preso, jeito natural de cliente de verdade";
+        if (/pneu|roda|carro|moto|automotivo|borracharia/.test(p)) return {
+          pessoa: "homem brasileiro de uns 35 anos, camiseta preta simples sem logo",
+          cena: "interior de uma loja de pneus bem iluminada, com dois pneus apoiados na vertical: à esquerda um pneu velho e careca, à direita um pneu novo com sulcos profundos",
+          acao: "ele aponta pro pneu careca, passa a mão nos sulcos do pneu novo pra mostrar a diferença e termina olhando pra câmera, apontando pra baixo",
+          provaVisual: "pneu careca e pneu novo lado a lado, com a mão passando nos sulcos do novo — a diferença aparece sem precisar explicar" };
+        if (/receita/.test(normText(s.n)) || /bolo|comida|chocolate|queijo|marmita|tempero|frango|pizza/.test(p)) return {
+          pessoa: mulher,
+          cena: "cozinha de casa bem iluminada, bancada com os ingredientes à vista e vapor subindo da panela",
+          acao: "mostra o prato pronto de perto, corta ou puxa a textura com a colher e prova olhando pra câmera",
+          provaVisual: "close da textura do prato pronto e da primeira mordida, com vapor subindo" };
+        if (/fashion|try-on/.test(normText(s.n)) || /vestido|roupa|conjunto|tenis|sapato|look|calca|moda/.test(p)) return {
+          pessoa: "mulher brasileira de uns 30 anos, corpo real, maquiagem leve, sem glamour exagerado",
+          cena: "provador de loja claro com espelho grande, luz limpa de loja",
+          acao: "entra no quadro vestindo a peça, gira devagar de corpo inteiro e fecha no detalhe do tecido",
+          provaVisual: "a peça vestida no corpo inteiro, com giro completo e close no caimento" };
+        if (/serum|creme|pele|skincare|maquiagem|batom|gloss|perfume|shampoo|cabelo/.test(p)) return {
+          pessoa: mulher,
+          cena: "banheiro de casa com luz da manhã, em frente ao espelho",
+          acao: "aplica o produto no rosto/cabelo olhando pro espelho, vira pra câmera e mostra a pele de perto",
+          provaVisual: "aplicação de verdade e close do resultado na pele, mesma luz no antes e no depois" };
+        if (/bastidores|motion tipografico/.test(normText(s.n)) || /pack|curso|app|aplicativo|skill|digital|ebook|planilha|metodo/.test(p)) return {
+          pessoa: "homem brasileiro de uns 30 anos, camiseta simples sem logo, jeito de criador gravando no quarto",
+          cena: "home office simples, mesa com notebook aberto ao fundo (tela desfocada, sem nenhuma letra legível)",
+          acao: "fala direto pra câmera gesticulando, aponta pra tela desfocada atrás e termina apontando pra baixo",
+          provaVisual: "o resultado pronto aparecendo na tela desfocada atrás dele, sem letra legível" };
+        if (/review|unboxing|macro/.test(normText(s.n)) || /projetor|fone|celular|gadget|eletronico|relogio|drone/.test(p)) return {
+          pessoa: "mãos de uma pessoa brasileira de uns 30 anos, unhas naturais, sem anéis chamativos",
+          cena: "mesa limpa com luz de janela, produto inteiro em primeiro plano",
+          acao: "abre e testa o produto em uso real, com close no detalhe que prova se funciona",
+          provaVisual: "o teste acontecendo de verdade, em close, sem corte escondendo o resultado" };
+        if (/antes/.test(normText(s.n))) return {
+          pessoa: mulher,
+          cena: "mesmo enquadramento e mesma luz no antes e no depois, pra transformação falar sozinha",
+          acao: "mostra o antes sofrido, o processo rápido e pausa no depois olhando pra câmera",
+          provaVisual: "antes e depois no mesmo enquadramento, sem mudar a luz nem o ângulo" };
+        return {
+          pessoa: mulher,
+          cena: "ambiente real onde o produto é usado no dia a dia, luz natural de celular",
+          acao: "apresenta o problema olhando pra câmera, demonstra o produto em uso real (na mão só se for pequeno e de segurar; se for grande, ao lado dela, no lugar onde ele é usado) e termina apontando pra baixo",
+          provaVisual: "a demonstração em uso real: " + prova };
+      }
+      function styleHasSpeech(s) {
+        if (/frase única/.test(s.nar)) return true;
+        return !/sem fala|sem narração|nenhuma fala|pouca fala ou nenhuma/i.test(s.nar);
+      }
+      function buildSpeech(s, filled, cta, raw) {
+        var budget = wordBudget();
+        var a = filled.map(cleanAns);
+        var vazia = function (i) { return !((raw || [])[i] || "").trim(); };
+        if (s.c === "Produto/Venda" && vazia(1)) a[1] = "Cansado desse problema todo dia";
+        if (s.c !== "Produto/Venda" && vazia(1)) a[1] = s.c === "História"
+          ? "Ninguém acreditou quando isso aconteceu" : "Olha o que aconteceu aqui";
+        if (vazia(3)) a[3] = s.c === "Educativo" ? "E é assim que funciona por dentro"
+          : s.c === "Estético" ? "Olha isso até o fim"
+          : s.c === "História" ? "E foi aí que tudo mudou"
+          : "E foi aí que tudo deu errado";
+        if (s.c === "Educativo" && vazia(0)) a[0] = "Você sabe como isso funciona por dentro";
+        var parts;
+        if (s.c === "Produto/Venda") {
+          var hook = capFirst(trimWords(a[1] || a[0], Math.max(6, Math.floor(budget * 0.45)))) + "?";
+          var meio = /demonstração concreta/.test(a[2] || "")
+            ? "Olha a diferença de perto."
+            : capFirst(trimWords("Olha: " + (a[2] || a[0]), Math.max(4, Math.floor(budget * 0.3)))) + ".";
+          var fim = capFirst(trimWords(cta || "Saiba Mais", Math.max(4, Math.floor(budget * 0.35)))) + "!";
+          parts = [hook, meio, fim];
+        } else if (s.c === "Educativo") {
+          parts = [
+            capFirst(trimWords(a[0], Math.floor(budget * 0.45))) + "?",
+            capFirst(trimWords(a[3] || a[2], Math.ceil(budget * 0.55))) + "."
+          ];
+        } else if (s.c === "Estético") {
+          parts = [capFirst(trimWords(a[3] || a[0], budget)) + "!"];
+        } else { /* Humor e História: gancho + punchline/gancho final */
+          parts = [
+            capFirst(trimWords(a[1] || a[0], Math.floor(budget * 0.5))) + ".",
+            capFirst(trimWords(a[3] || a[2], Math.ceil(budget * 0.5))) + "!"
+          ];
+        }
+        var speech = parts.filter(Boolean).join(" ");
+        while (speech.split(/\s+/).length > budget && parts.length > 1) {
+          var first = parts[0], punct = first.slice(-1);
+          var core = trimWords(first.slice(0, -1), Math.max(3, first.split(/\s+/).length - 2));
+          if (core.split(/\s+/).length <= 3 && speech.split(/\s+/).length > budget) {
+            parts.splice(1, 1); /* corta o meio, nunca o CTA/punchline final */
+          } else {
+            parts[0] = core + punct;
+          }
+          speech = parts.filter(Boolean).join(" ");
+        }
+        return speech;
+      }
+      function cleanDirection(t) {
+        return (t || "")
+          .replace(/cortes jump-cut naturais/gi, "plano contínuo sem cortes dentro do clipe")
+          .replace(/jump-cut/gi, "corte interno")
+          .replace(/CTA 'saiba mais'/gi, "CTA final das respostas")
+          .replace(/saiba mais/gi, "CTA final");
+      }
+
       function stylePrompt(s) {
         var ctx = selectedStyleContext(s);
+        var funnel = funnelFor(s);
+        var answers = answersFor(styleState.selected);
+        var questions = funnel.slice(0, funnel.length - FUNNEL_OPTS.length);
+        var filled = questions.map(function (q, i) {
+          var a = (answers[i] || "").trim();
+          return a || defaultAnswer(s, q, ctx);
+        });
+        var cta = null;
+        questions.forEach(function (q, i) { if (/cta|end card/i.test(q.label)) cta = filled[i]; });
+        var headline = s.p ? humorHeadline(s, answers, true) : "";
         var gen = [
           "=== PROMPT PRO FLOW / VEO — cola esta parte no gerador ===",
           formatoRule() + " " + duracaoRule(),
-          "Estilo: " + s.n + ". " + s.v,
+          "Estilo: " + s.n + ". " + cleanDirection(s.v),
           "Tom " + videoOpts.tom.toLowerCase() + ". Personagens e vozes originais: nada de personagem, voz ou marca famosa copiada.",
           ""
         ];
         var edicao = [];
-        var funnel = funnelFor(s);
-        var answers = answersFor(styleState.selected);
-        var headline = s.p ? humorHeadline(s, answers, true) : "";
         if (headline) gen.push("Frase/título do vídeo: " + headline);
         gen.push("O que acontece (respostas do funil):");
-        funnel.slice(0, funnel.length - FUNNEL_OPTS.length).forEach(function (q, i) {
-          var a = (answers[i] || "").trim();
-          gen.push("- " + q.label + " " + (a || "[preencher: " + q.ph.replace(/^Ex\.:\s*/, "") + "]"));
+        questions.forEach(function (q, i) {
+          gen.push("- " + q.label + " " + filled[i]);
         });
-        if (s.p) {
-          var share = (answers[3] || "").trim();
-          edicao.push(
-            "- Título/gancho escrito (0–3s), grande e legível: " + headline.toUpperCase(),
-            "- Linha de compartilhamento no final: " + (share || "[preencher: pra quem compartilhar]"),
-            "- Legenda pronta pra postar: " + headline + " 👀 " + (share || "manda pra quem ia topar") + ". Quer fazer vídeos assim? Comenta SKILL"
+        if (s.c === "Produto/Venda") {
+          var st = productStaging(s, filled[0], filled[2], ctx);
+          gen.push(
+            "Cena: " + st.cena + ".",
+            "Personagem: " + st.pessoa + ", original, sem logo nem marca famosa.",
+            "Ação encenada: " + st.acao + ".",
+            "Prova visual: " + st.provaVisual + "."
           );
+        } else {
+          var personagem = /quem|personagem|protagonista|objeto|boneco|modelo/i.test(questions[0].label)
+            ? filled[0]
+            : defaultAnswer(s, { label: "Quem é o personagem?", ph: "" }, ctx);
+          if (s.c === "Educativo" || s.c === "Estético") {
+            gen.push(
+              "Cenário/contexto: " + (ctx ? ctx.label + " — " + ctx.frase : "ambiente brasileiro comum e reconhecível, luz natural, cenário simples e realista") + ".",
+              "Assunto principal em cena: " + filled[0] + ". Visual definido e igual em todos os clipes, sem trocar de assunto no meio."
+            );
+          } else {
+            gen.push(
+              "Cenário/contexto: " + (ctx ? ctx.label + " — " + ctx.frase : "ambiente brasileiro comum e reconhecível, luz natural, cenário simples e realista") + ". Cenário, clima e figurino vêm daí.",
+              "Personagem(ns): " + personagem + ". Visual definido e igual em todos os clipes: mesma roupa simples sem logo, mesmo rosto, mesma idade aparente."
+            );
+          }
         }
-        if (ctx) gen.push("Cenário/contexto: " + ctx.label + " — " + ctx.frase + ". Cenário, clima e figurino vêm daí.");
         gen.push(
-          "Câmera: " + s.cam,
-          "Ação numa cena contínua, sem cortes estranhos nem troca de cenário no meio do clipe. Estrutura: " + s.r,
-          "Áudio: " + s.nar + " Fala sempre entre aspas no roteiro, em português brasileiro, humanizada, com emoção e pausas naturais; nada robótico, nada acelerado. Gancho já nos 2 primeiros segundos, sem abertura lenta nem logo no início."
+          "Câmera: " + cleanDirection(s.cam),
+          "Estrutura: " + cleanDirection(s.r) + " Dentro de cada clipe é um plano contínuo, sem corte interno nem troca de cenário no meio; qualquer corte do formato acontece só entre um clipe e outro, na edição."
         );
+        var clipes = Math.max(1, Math.round((parseInt(videoOpts.duracao, 10) || 8) / 8));
+        if (styleHasSpeech(s)) {
+          gen.push("Áudio: " + s.nar + " Fala exata, somente isto, sem improvisar nem acrescentar nenhuma palavra, em português brasileiro humanizado, com emoção e pausas naturais, nada robótico nem acelerado: “" +
+            buildSpeech(s, filled, cta, answers) + "”" +
+            (clipes > 1 ? " Divide essa fala entre os " + clipes + " clipes na ordem, cada clipe só com o seu trecho, sem repetir." : "") +
+            " Gancho já nos 2 primeiros segundos, sem abertura lenta nem logo no início.");
+        } else {
+          gen.push("Áudio: " + s.nar + " Sem fala neste vídeo: ninguém fala nem narra — só som ambiente, SFX e música do estilo. Gancho visual já nos 2 primeiros segundos, sem abertura lenta nem logo no início.");
+        }
         if (/^UGC/.test(s.n)) {
-          gen.push("UGC: a pessoa fala direto pra câmera numa fala contínua e curta, como quem conta pra uma amiga — apresenta a dor, mostra o produto na mão e fecha com o CTA das respostas. Produto com embalagem limpa, sem rótulo legível.");
+          gen.push("UGC: a pessoa fala direto pra câmera numa fala contínua e curta, como quem conta pra uma amiga — apresenta a dor, mostra a prova encenada no cenário onde o produto é usado/vendido e fecha com o CTA das respostas. Produto visível em uso real, sem marca, logo ou rótulo com letras legíveis.");
         }
         gen.push(textoRule(headline || null));
-        edicao.unshift("- Edição: " + s.e);
+        if (s.p) {
+          var share = filled[3] || "manda pra quem ia topar";
+          edicao.push(
+            "- Título/gancho escrito (0–3s), grande e legível: " + headline.toUpperCase(),
+            "- Linha de compartilhamento no final: " + share,
+            "- Legenda pronta pra postar: " + headline + " 👀 " + share + ". Quer fazer vídeos assim? Comenta SKILL"
+          );
+        }
+        edicao.unshift("- Edição: " + cleanDirection(s.e));
         if (videoOpts.texto === "com") {
           edicao.push("- Confere a ortografia do texto gerado frame a frame; se sair letra torta, gera de novo sem texto e legenda na edição.");
         } else {
@@ -3364,14 +3554,20 @@
     var assunto = $("img-assunto").value.trim();
     var extra = $("img-extra").value.trim();
     var linhas = [];
-    linhas.push("Crie uma imagem: " + (assunto || "[" + state.style.assunto.toLowerCase() + "]") + ".");
+    var ASSUNTO_DEF = {capa:"boneco 3D chocado apontando pra câmera, boca aberta",
+      produto:"tênis de corrida branco com detalhes laranja, visto de lado",
+      personagem:"menino de boné vermelho e moletom azul, sorrindo",
+      cenario:"bar de churrasco à noite, luzes penduradas e fumaça da grelha",
+      logo:"frasco de laboratório com botão de play dentro",
+      post:"criador gravando vídeo no quarto com ring light"};
+    linhas.push("Crie uma imagem: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".");
     linhas.push(state.style.base + ".");
-    if (extra) linhas.push(state.style.extra + ": " + extra + ".");
+    linhas.push(state.style.extra + ": " + (extra || "luz bonita, cores vivas e composição limpa") + ".");
     linhas.push("Estilo visual: " + state.visual + ".");
     linhas.push("Formato: " + state.ratio + ", alta resolução, imagem nítida e bem iluminada.");
     if (state.texto === "com") {
       var t = $("img-texto-val").value.trim();
-      linhas.push('Texto na imagem: escreva exatamente "' + (t || "SEU TEXTO AQUI") + '" em letras grandes, grossas e legíveis, ortografia perfeita, nenhum outro texto, letra ou número na imagem.');
+      linhas.push('Texto na imagem: escreva exatamente "' + (t || "OLHA ISSO!") + '" em letras grandes, grossas e legíveis, ortografia perfeita, nenhum outro texto, letra ou número na imagem.');
     } else {
       linhas.push("Sem nenhum texto, letra, número, logo ou marca d'água na imagem — o texto entra depois, na edição.");
     }
