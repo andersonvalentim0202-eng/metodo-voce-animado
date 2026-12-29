@@ -849,6 +849,18 @@ section.prova-min{padding:44px 0}
 .lab-logo{width:92px;height:92px;border-radius:26px;object-fit:cover;box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 46px rgba(255,122,0,.35)}
 .lab-name{font-family:Montserrat,sans-serif;font-weight:900;font-size:30px;line-height:1.08;letter-spacing:-.02em}
 .lab-name span{display:block;color:#c4b5fd}
+
+/* V9 preview: mesma posição/curva da V8, seta bem mais grossa estilo thumbnail */
+.hero-link-arrow{position:absolute;z-index:5;left:49%;top:30%;width:clamp(160px,44vw,560px);height:auto;transform:translate(-50%,-50%);pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+@media (min-width:641px){
+ .hero-link-arrow .arrow-outline{stroke-width:11.5}
+ .hero-link-arrow .arrow-line{stroke-width:7.5}
+}
+@media (max-width:640px){
+ .hero-link-arrow{left:48.5%;top:26%;width:160px;transform:translate(-50%,-50%)}
+ .hero-link-arrow .arrow-outline{stroke-width:20.5}
+ .hero-link-arrow .arrow-line{stroke-width:14}
+}
 @media (max-width:640px){
  .hero-lab-showcase{margin-bottom:30px;padding:18px 0 64px}
  .proof-notebook{width:94%;margin-left:0;transform:rotate(-.4deg)}
@@ -894,6 +906,15 @@ section.prova-min{padding:44px 0}
           <div class="lab-name">Lab <span>Prompt</span></div>
         </div>
       </div>
+      <svg class="hero-link-arrow" viewBox="0 0 300 90" aria-hidden="true" focusable="false">
+        <defs>
+          <marker id="hero-arrow-head" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="36" markerHeight="36" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0 0 L12 6 L0 12 z" fill="#e11d1d" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"></path>
+          </marker>
+        </defs>
+        <path class="arrow-outline" d="M18 48 Q150 -6 282 78" fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" opacity=".95"></path>
+        <path class="arrow-line" d="M18 48 Q150 -6 282 78" fill="none" stroke="#e11d1d" stroke-width="7.5" stroke-linecap="round" marker-start="url(#hero-arrow-head)" marker-end="url(#hero-arrow-head)"></path>
+      </svg>
     </div>
 
     <div class="hero-price">
