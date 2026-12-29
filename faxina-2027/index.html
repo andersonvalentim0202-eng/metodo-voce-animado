@@ -3,55 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cronograma de Faxina 2027 — 365 dias, uma tarefa por dia</title>
+<title>Cronograma de Faxina 2027 — casa limpa em 15 a 20 minutos por dia</title>
+<meta name="description" content="365 dias de 2027 já planejados: uma tarefa curta de faxina por dia, 15 a 20 minutos, sem perder o sábado no faxinão. PDF imprimível, R$ 19,90 no Pix, acesso imediato.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#123332;background:#f4faf9;line-height:1.55}
-  .wrap{max-width:640px;margin:0 auto;padding:20px 18px 48px}
-  .hero{text-align:center;padding:28px 0 8px}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#123332;background:#f4faf9;line-height:1.55;padding-bottom:84px}
+  .barra{background:#0e7c7b;color:#fff;text-align:center;font-weight:700;font-size:.95rem;padding:11px 14px}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+  .hero{text-align:center;padding:18px 0 6px}
   .hero img{width:min(320px,80vw);border-radius:18px;box-shadow:0 10px 30px rgba(14,124,123,.18)}
-  h1{font-size:1.9rem;line-height:1.2;margin:22px 0 10px}
+  h1{font-size:1.95rem;line-height:1.2;margin:22px 0 10px}
   h1 span{color:#0e7c7b}
-  .sub{color:#5a6b6a;font-size:1.05rem}
-  .preco{font-size:2rem;font-weight:800;color:#0e7c7b;margin:18px 0 4px}
+  .sub{color:#435856;font-size:1.06rem}
+  .preco{margin:18px 0 2px}
+  .preco .de{color:#8aa09e;text-decoration:line-through;font-size:1.1rem;margin-right:8px}
+  .preco .por{font-size:2.15rem;font-weight:800;color:#0e7c7b}
   .pix{color:#5a6b6a;font-size:.95rem}
-  .btn{display:block;background:#0e7c7b;color:#fff;text-align:center;font-weight:800;font-size:1.15rem;
-       padding:18px;border-radius:14px;text-decoration:none;margin:20px 0 6px;box-shadow:0 8px 20px rgba(14,124,123,.3)}
+  .btn{display:block;background:#f2a93b;color:#123332;text-align:center;font-weight:800;font-size:1.15rem;
+       padding:18px;border-radius:14px;text-decoration:none;margin:20px 0 6px;box-shadow:0 8px 20px rgba(242,169,59,.35)}
   .btn:active{transform:scale(.99)}
   .seguro{text-align:center;color:#5a6b6a;font-size:.88rem}
   section{background:#fff;border-radius:16px;padding:22px 20px;margin:22px 0;box-shadow:0 2px 12px rgba(18,51,50,.06)}
-  h2{font-size:1.3rem;margin-bottom:12px;color:#0e7c7b}
+  h2{font-size:1.32rem;margin-bottom:12px;color:#0e7c7b;line-height:1.3}
   ul{list-style:none}
   li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid #e6f4f3}
   li:last-child{border-bottom:none}
   li::before{content:"✓";position:absolute;left:4px;color:#f2a93b;font-weight:900}
+  .dor li::before{content:"✕";color:#d96c4f}
   .passo{display:flex;gap:14px;padding:10px 0}
   .num{flex:0 0 36px;height:36px;border-radius:50%;background:#fff6e9;color:#b97a14;font-weight:800;
        display:flex;align-items:center;justify-content:center}
+  .bonus{background:#fffaf1;border:2px dashed #f2a93b}
+  .bonus .tag{display:inline-block;background:#f2a93b;color:#123332;font-weight:800;font-size:.8rem;
+       padding:3px 10px;border-radius:999px;margin-bottom:10px;letter-spacing:.04em}
   details{padding:12px 0;border-bottom:1px solid #e6f4f3}
   details:last-child{border-bottom:none}
   summary{font-weight:700;cursor:pointer}
   details p{color:#3d5250;margin-top:8px}
   .rodape{text-align:center;color:#8aa09e;font-size:.85rem;margin-top:28px}
+  .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dfeeed;
+       padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;
+       box-shadow:0 -6px 20px rgba(18,51,50,.10);z-index:10}
+  .sticky .val{line-height:1.15;white-space:nowrap}
+  .sticky .val .de{color:#8aa09e;text-decoration:line-through;font-size:.85rem}
+  .sticky .val .por{font-weight:800;color:#0e7c7b;font-size:1.25rem}
+  .sticky a{flex:1;background:#f2a93b;color:#123332;text-align:center;font-weight:800;font-size:1.05rem;
+       padding:15px 10px;border-radius:12px;text-decoration:none}
+  @media(min-width:641px){.sticky{display:none}body{padding-bottom:0}}
 </style>
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2188171795433737');fbq('track','PageView');fbq('track','ViewContent');document.addEventListener('click',function(e){var a=e.target.closest('a[href*="pay.kiwify"]');if(a&&window.fbq)fbq('track','InitiateCheckout')});</script></head>
 <body>
+
+<div class="barra">✨ Comece 2027 com a casa em dia — sem faxinão de sábado</div>
+
 <div class="wrap">
 
   <div class="hero">
-    <img src="capa.png" alt="Cronograma de Faxina 2027">
-    <h1>Sua casa nunca fica em dia? <span>Uma tarefa curta por dia resolve.</span></h1>
-    <p class="sub">O <strong>Cronograma de Faxina 2027</strong> traz os <strong>365 dias do ano já planejados</strong>: data, cômodo e uma tarefa de 15 a 20 minutos. Sem pensar, sem acumular, sem perder o sábado no faxinão.</p>
-    <div class="preco">R$ 19,90</div>
+    <img src="capa.png" alt="Cronograma de Faxina 2027 — 365 dias, uma tarefa por dia">
+    <h1>Casa limpa sem faxina pesada: <span>15 a 20 minutos por dia</span></h1>
+    <p class="sub">O <strong>Cronograma de Faxina 2027</strong> traz os <strong>365 dias do ano já planejados</strong> — data, cômodo e uma tarefa curta por dia. Você não decide nada: só abre o dia de hoje, faz e marca o quadradinho.</p>
+    <div class="preco"><span class="de">de R$ 47</span><span class="por">por R$ 19,90</span></div>
     <p class="pix">Pagamento único no <strong>Pix</strong> &bull; acesso imediato ao PDF</p>
-    <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO O CRONOGRAMA 2027</a>
+    <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO A CASA EM DIA EM 2027</a>
     <p class="seguro">PDF imprimível A4 &bull; recebe na hora, no seu e-mail</p>
   </div>
 
   <section>
+    <h2>Se a sua casa só fica limpa no dia da faxina, o problema não é você</h2>
+    <ul class="dor">
+      <li>Você passa o <strong>sábado inteiro no faxinão</strong> — e na terça já parece que nada foi feito</li>
+      <li>As tarefas <strong>acumulam</strong> porque ninguém decidiu o que fazer em cada dia</li>
+      <li>Um cômodo fica semanas esquecido enquanto outro é limpo toda hora</li>
+      <li>Só de pensar no tamanho da faxina, dá vontade de <strong>adiar de novo</strong></li>
+    </ul>
+    <p style="margin-top:12px;color:#3d5250">Casa em dia não é questão de esforço, é questão de <strong>rodízio</strong>: um pouquinho todo dia, um cômodo de cada vez, sem deixar nada acumular.</p>
+    <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO PARAR DE ACUMULAR FAXINA</a>
+    <p class="seguro">R$ 19,90 no Pix &bull; acesso imediato</p>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <div class="passo"><div class="num">1</div><p><strong>Abra o dia de hoje.</strong> A tarefa já está decidida: data, dia da semana e cômodo.</p></div>
+    <div class="passo"><div class="num">2</div><p><strong>Coloque o timer de 15 a 20 minutos.</strong> Tocou, parou. Sem perfeccionismo e sem virar faxinão.</p></div>
+    <div class="passo"><div class="num">3</div><p><strong>Marque o quadradinho.</strong> Perdeu um dia? Pule e siga o dia de hoje — o rodízio se corrige sozinho.</p></div>
+    <p style="margin-top:10px;color:#3d5250">Seguindo o rodízio, nenhum cômodo fica mais de uma semana sem cuidado. Não é promessa de casa de revista: é constância, que é o que acaba com a sensação de casa sempre atrasada.</p>
+    <a class="btn" href="https://pay.kiwify.com.br/syLGJID">COMEÇAR COM 15 MINUTOS POR DIA</a>
+    <p class="seguro">365 dias já planejados &bull; PDF imprimível</p>
+  </section>
+
+  <section>
     <h2>O que você recebe</h2>
     <ul>
-      <li><strong>365 tarefas datadas</strong> — uma para cada dia de 2027, com dia da semana e quadradinho para marcar</li>
+      <li><strong>365 tarefas datadas</strong> — uma para cada dia de 2027, com dia da semana, cômodo e quadradinho para marcar</li>
       <li><strong>7 cômodos em rodízio semanal</strong> — cozinha, banheiro, quartos, sala, lavanderia, entrada e quintal/varanda</li>
       <li><strong>Foco sazonal de cada mês</strong> — volta às aulas, inverno, festas de fim de ano e mais</li>
       <li><strong>Checklists de faxina pesada</strong> — semanal (6 itens), mensal (8) e trimestral (8)</li>
@@ -61,32 +104,51 @@
     </ul>
   </section>
 
-  <section>
-    <h2>Como funciona</h2>
-    <div class="passo"><div class="num">1</div><p><strong>Abra o dia de hoje.</strong> A tarefa já está decidida: cômodo e o que fazer.</p></div>
-    <div class="passo"><div class="num">2</div><p><strong>Timer de 15–20 minutos.</strong> Tocou, parou. Sem perfeccionismo.</p></div>
-    <div class="passo"><div class="num">3</div><p><strong>Marque o quadradinho.</strong> Perdeu um dia? Pule — o rodízio se corrige sozinho.</p></div>
-    <p style="margin-top:10px;color:#3d5250">Em 30 dias seguindo o rodízio, nenhum cômodo fica mais de uma semana sem cuidado. Não é promessa de casa de revista: é constância, que é o que acaba com a sensação de casa sempre atrasada.</p>
+  <section class="bonus">
+    <span class="tag">INCLUSO NO MESMO PDF</span>
+    <h2>Bônus que já vêm dentro</h2>
+    <ul>
+      <li><strong>Checklists de faxina pesada</strong> — o que revisar toda semana (6 itens), todo mês (8) e a cada trimestre (8), para o pesado não virar surpresa</li>
+      <li><strong>Kit básico de limpeza</strong> — a lista dos 12 itens que resolvem praticamente todas as tarefas do ano, com aviso de segurança para não misturar produtos</li>
+    </ul>
+    <p style="margin-top:10px;color:#3d5250">Sem custo extra: os bônus fazem parte do mesmo arquivo que você baixa após o pagamento.</p>
+  </section>
+
+  <section style="text-align:center">
+    <h2>Quanto custa ter o ano inteiro planejado?</h2>
+    <p style="color:#3d5250">Menos do que um produto de limpeza por mês — e sem mensalidade.</p>
+    <div class="preco"><span class="de">de R$ 47</span><span class="por">por R$ 19,90</span></div>
+    <p class="pix">Pagamento único no <strong>Pix</strong> &bull; acesso imediato ao PDF</p>
+    <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO POR R$ 19,90 NO PIX</a>
+    <p class="seguro">Recebe na hora no e-mail &bull; imprima quantas vezes precisar</p>
   </section>
 
   <section>
     <h2>Perguntas frequentes</h2>
     <details><summary>É produto físico ou digital?</summary>
       <p>Digital: um PDF de 19 páginas que você recebe na hora após o Pix. Pode imprimir em casa ou numa papelaria, quantas vezes precisar para uso na sua casa.</p></details>
-    <details><summary>E se eu perder um dia?</summary>
-      <p>Pule e siga o dia de hoje. Como cada cômodo volta toda semana, nada fica esquecido — acumular tarefas é justamente o que o cronograma evita.</p></details>
+    <details><summary>Preciso fazer a tarefa todo dia, sem falhar?</summary>
+      <p>Não. Perdeu um dia, pule e siga o dia de hoje. Como cada cômodo volta toda semana no rodízio, nada fica esquecido — acumular tarefas é justamente o que o cronograma evita.</p></details>
     <details><summary>Serve para apartamento pequeno?</summary>
       <p>Sim. As tarefas são por cômodo e curtas; se você não tem quintal/varanda, troque esse dia por uma tarefa leve de outro cômodo.</p></details>
     <details><summary>Preciso comprar produtos especiais?</summary>
-      <p>Não. O material traz a lista do kit básico (detergente, vinagre, bicarbonato e itens que quase toda casa já tem).</p></details>
+      <p>Não. O material traz a lista do kit básico com 12 itens (detergente, vinagre, bicarbonato e itens que quase toda casa já tem).</p></details>
+    <details><summary>Posso começar no meio do ano?</summary>
+      <p>Pode. As tarefas são datadas para 2027 inteiro, mas o rodízio funciona a partir de qualquer dia: é só abrir a data de hoje e seguir dali.</p></details>
     <details><summary>Como recebo depois de pagar?</summary>
-      <p>Pagando no Pix, o acesso ao PDF é imediato, enviado para o seu e-mail.</p></details>
+      <p>Pagando no Pix, o acesso ao PDF é imediato, enviado para o seu e-mail. Pagamento único, sem mensalidade.</p></details>
   </section>
 
-  <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO POR R$ 19,90 NO PIX</a>
-  <p class="seguro">Acesso imediato &bull; PDF imprimível &bull; pagamento único</p>
+  <a class="btn" href="https://pay.kiwify.com.br/syLGJID">QUERO O CRONOGRAMA 2027 — R$ 19,90</a>
+  <p class="seguro">Acesso imediato &bull; PDF imprimível &bull; pagamento único no Pix</p>
 
   <p class="rodape">Cronograma de Faxina 2027 — material digital para uso pessoal.<br>Adapte as tarefas à sua casa e à sua rotina.</p>
 </div>
+
+<div class="sticky">
+  <div class="val"><span class="de">R$ 47</span><br><span class="por">R$ 19,90</span></div>
+  <a href="https://pay.kiwify.com.br/syLGJID">QUERO A CASA EM DIA</a>
+</div>
+
 </body>
 </html>
