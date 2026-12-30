@@ -1122,6 +1122,7 @@
         <div class="funnel-card" id="funnel-card"></div>
 
         <div class="personagem-box" id="personagem-box" hidden></div>
+        <div class="personagem-box" id="camera-box" hidden></div>
 
         <div class="funnel-prompt" id="funnel-prompt">
           <div class="funnel-prompt-head">
@@ -1213,6 +1214,8 @@
           </div>
           <div class="vo-group"><span>Estilo visual</span><div class="vo-chips" id="img-visual"></div></div>
           <div class="vo-group"><span>Formato / proporção</span><div class="vo-chips" id="img-ratio"></div></div>
+          <div class="vo-group" id="img-enq-wrap"><span>Enquadramento</span><div class="vo-chips" id="img-enq"></div></div>
+          <div class="vo-group" id="img-ang-wrap"><span>Ângulo de câmera</span><div class="vo-chips" id="img-ang"></div></div>
           <div class="vo-group"><span>Texto na imagem</span><div class="vo-chips" id="img-texto">
             <button class="chip" type="button" data-val="sem" aria-pressed="true">Sem texto (recomendado)</button>
             <button class="chip" type="button" data-val="com" aria-pressed="false">Com texto</button>
@@ -3032,6 +3035,7 @@
       var styleState = {
         cat: "Todas", q: "", selected: -1, step: 0, answers: {}, usePremise: true,
         personagem: { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" },
+        camera: { enq: "auto", ang: "auto" },
         /* contexto escolhido por categoria ("" = sem contexto, só o tema) */
         contextByCat: {
           "Humor": contextById(state.contextId).label,
@@ -3621,6 +3625,202 @@
           ]);
         }
       }
+
+      /* ===== câmera no funil (2026-12-30): enquadramento + ângulo =====
+         Especificação do funil, como o resto: a escolha entra idêntica em
+         todos os clipes e destinos, sem contradição com o estilo. Automático
+         = comportamento atual do estilo. Opções filtradas por estilo: onde
+         a escolha não é real (whiteboard, mapa, tela), a caixa nem aparece. */
+      var CAM_ENQ = {
+        auto:    { label: "Automático", frase: "", curta: "" },
+        rosto:   { label: "Close no rosto", frase: "close no rosto, rosto ocupando o quadro", curta: "close no rosto" },
+        meio:    { label: "Meio corpo", frase: "meio corpo, da cintura pra cima", curta: "meio corpo" },
+        inteiro: { label: "Corpo inteiro", frase: "corpo inteiro no quadro, dos pés à cabeça", curta: "corpo inteiro" },
+        detalhe: { label: "Detalhe (produto/mãos)", frase: "detalhe bem de perto (produto/mãos/objeto), sem mostrar o rosto", curta: "detalhe bem de perto" },
+        perto:   { label: "Perto da ação", frase: "perto da ação, personagem grande no quadro, nunca plano aberto distante", curta: "perto da ação" },
+        cena:    { label: "Cena inteira", frase: "cena inteira no quadro, ambiente todo visível", curta: "cena inteira" }
+      };
+      var CAM_ANG = {
+        auto:    { label: "Automático", frase: "", curta: "" },
+        frontal: { label: "Frontal", frase: "ângulo frontal, câmera de frente", curta: "ângulo frontal" },
+        tres:    { label: "Três quartos (3/4)", frase: "ângulo três quartos (3/4)", curta: "ângulo três quartos" },
+        lateral: { label: "Lateral / perfil", frase: "ângulo lateral, de perfil", curta: "ângulo lateral" },
+        ombro:   { label: "Por cima do ombro", frase: "câmera por cima do ombro", curta: "por cima do ombro" },
+        cima:    { label: "Vista de cima", frase: "vista de cima", curta: "vista de cima" },
+        baixo:   { label: "Ângulo baixo", frase: "ângulo baixo, de baixo pra cima", curta: "ângulo baixo" },
+        pov:     { label: "POV / primeira pessoa", frase: "POV, primeira pessoa (câmera nos olhos)", curta: "POV primeira pessoa" }
+      };
+      function cameraProfile(s) {
+        if (!s) return null;
+        var n = normText(s.n);
+        if (/whiteboard|infografico|mapa animado|motion tipografico|bastidores|simulador|looping physics|papel recortado|aquarela|documentario historico|motion comic|canal dark|financas/.test(n)) return null;
+        if (/receita pov|pov primeira pessoa/.test(n))
+          return { enq: ["auto", "detalhe", "cena"], ang: [], nota: "O ângulo já é POV neste estilo — aqui tu escolhe o foco." };
+        if (/produto macro|asmr visual/.test(n))
+          return { enq: ["auto", "detalhe"], ang: ["auto", "frontal", "tres", "lateral", "cima"] };
+        if (/unboxing/.test(n))
+          return { enq: ["auto", "detalhe", "meio", "inteiro"], ang: ["auto", "cima", "frontal", "tres", "ombro"],
+                   labels: { inteiro: "Produto inteiro" } };
+        if (/fashion/.test(n))
+          return { enq: ["auto", "inteiro", "meio", "detalhe", "rosto"], ang: ["auto", "frontal", "tres", "lateral", "baixo", "cima"] };
+        if (/humor 3d toy|toy 3d curto|diorama blocado|claymation/.test(n))
+          return { enq: ["auto", "perto", "inteiro", "rosto"], ang: ["auto", "frontal", "tres", "lateral", "baixo"],
+                   labels: { inteiro: "Personagem inteiro", rosto: "Close no rosto do boneco" } };
+        if (/objeto falante/.test(n))
+          return { enq: ["auto", "rosto", "inteiro", "detalhe"], ang: ["auto", "frontal", "tres", "lateral", "baixo", "cima"],
+                   labels: { rosto: "Close no objeto", inteiro: "Objeto inteiro" } };
+        if (/stickman|doodle|cartoon|meme story|quiz/.test(n))
+          return { enq: ["auto", "rosto", "meio", "inteiro", "detalhe"], ang: ["auto", "frontal", "tres", "lateral"] };
+        if (/por dentro|montagem narrada|esqueleto|comparacao de tamanho|curiosidades/.test(n))
+          return { enq: ["auto", "detalhe", "inteiro", "cena"], ang: ["auto", "frontal", "tres", "lateral", "cima", "baixo"],
+                   labels: { inteiro: "Objeto inteiro" } };
+        if (/pixel art/.test(n))
+          return { enq: ["auto", "inteiro", "detalhe"], ang: ["auto", "lateral", "frontal"],
+                   labels: { inteiro: "Personagem inteiro" } };
+        if (/antes \/ depois/.test(n))
+          return { enq: ["auto", "rosto", "meio", "inteiro", "detalhe"], ang: ["auto", "frontal", "tres", "lateral"],
+                   nota: "Mesmo enquadramento e ângulo no antes e no depois." };
+        var ang = ["auto", "frontal", "tres", "lateral", "ombro", "cima", "baixo"];
+        if (/trailer fake|clipe musical|cyberpunk|vintage/.test(n)) ang.push("pov");
+        return { enq: ["auto", "rosto", "meio", "inteiro", "detalhe"], ang: ang };
+      }
+      function cameraChoice(s) {
+        var prof = cameraProfile(s);
+        var cam = styleState.camera || { enq: "auto", ang: "auto" };
+        if (!prof) return { enq: "auto", ang: "auto", prof: null };
+        return {
+          enq: prof.enq.indexOf(cam.enq) >= 0 ? cam.enq : "auto",
+          ang: prof.ang.indexOf(cam.ang) >= 0 ? cam.ang : "auto",
+          prof: prof
+        };
+      }
+      function cameraMovimento(s) {
+        var cam = normText(s.cam || "");
+        var toks = [
+          [/push-in/, "push-in curto"], [/zoom rapido/, "zoom rápido no momento-chave"],
+          [/zoom lento|zoom lentissimo/, "zoom lento"], [/zoom dramatico/, "zoom dramático"],
+          [/zoom/, "zoom suave"], [/travelling/, "travelling lento"],
+          [/orbita/, "órbita lenta"], [/pan lento|pan\/zoom/, "pan lento"],
+          [/camera de mao instavel|camera de celular levemente instavel|levemente instavel/, "câmera de mão levemente instável"],
+          [/selfie/, "jeito selfie de celular"], [/quadro fixo|quadro travado|macro travado|camera fixa/, "quadro fixo"],
+          [/slow-mo/, "slow-mo no momento-chave"], [/corte seco|cortes secos/, "corte seco entre cenas"],
+          [/plano\/contraplano/, "plano/contraplano no ritmo da conversa"],
+          [/giro lento|gira devagar/, "giro lento"], [/movimento continuo|movimentos lentos e continuos/, "movimento contínuo e suave"]
+        ];
+        var out = [];
+        toks.forEach(function (t) {
+          if (!t[0].test(cam) || out.length >= 3) return;
+          var fam = /^zoom/.test(t[1]) ? "zoom" : /instável|selfie/.test(t[1]) ? "mao" : t[1];
+          var jaTem = out.some(function (o) {
+            return (/^zoom/.test(o) ? "zoom" : /instável|selfie/.test(o) ? "mao" : o) === fam;
+          });
+          if (!jaTem) out.push(t[1]);
+        });
+        return out.join(", ");
+      }
+      function cameraLine(s, baseCamera) {
+        var ch = cameraChoice(s);
+        if (ch.enq === "auto" && ch.ang === "auto") return baseCamera;
+        var partes = [];
+        if (ch.enq !== "auto") partes.push(CAM_ENQ[ch.enq].frase);
+        if (ch.ang !== "auto") partes.push(CAM_ANG[ch.ang].frase);
+        var mov = cameraMovimento(s);
+        if (mov) partes.push(mov);
+        var txt = partes.join(", ");
+        return txt.charAt(0).toUpperCase() + txt.slice(1);
+      }
+      function cameraCurta(s) {
+        var ch = cameraChoice(s);
+        var partes = [];
+        if (ch.enq !== "auto") partes.push(CAM_ENQ[ch.enq].curta);
+        if (ch.ang !== "auto") partes.push(CAM_ANG[ch.ang].curta);
+        return partes.join(", ");
+      }
+      /* tira enquadramento/ângulo herdado que contradiz a escolha do funil */
+      function sanitizeCameraText(text, s) {
+        var ch = cameraChoice(s);
+        if (ch.enq === "auto" && ch.ang === "auto") return text;
+        var t = " " + (text || "") + " ";
+        if (ch.enq === "inteiro" || ch.enq === "cena" || ch.enq === "perto") {
+          t = t.replace(/fecha perto[^,.;]*/gi, "fecha no enquadramento escolhido");
+          t = t.replace(/\bclose (no|na|do|da|de|em|final|emocional)[^,.;]*/gi, "detalhe visível no quadro");
+          t = t.replace(/\bem close\b/gi, "no quadro inteiro");
+          t = t.replace(/\bclose\b/gi, "detalhe");
+          if (ch.enq === "inteiro") t = t.replace(/meio corpo/gi, "corpo inteiro");
+        }
+        if (ch.enq === "rosto") {
+          t = t.replace(/de corpo inteiro/gi, "em close no rosto");
+          t = t.replace(/corpo inteiro/gi, "rosto em close");
+          t = t.replace(/plano (aberto|amplo|distante)[^,.;]*/gi, "close no rosto");
+          t = t.replace(/frontal distante/gi, "close frontal");
+          t = t.replace(/meio corpo/gi, "close no rosto");
+        }
+        if (ch.enq === "meio") {
+          t = t.replace(/de corpo inteiro/gi, "de meio corpo");
+          t = t.replace(/corpo inteiro/gi, "meio corpo");
+          t = t.replace(/\bclose (no rosto|na pele|do rosto|final do rosto)[^,.;]*/gi, "meio corpo");
+          t = t.replace(/plano (aberto|amplo|distante)[^,.;]*/gi, "meio corpo");
+          t = t.replace(/frontal distante/gi, "meio corpo frontal");
+        }
+        if (ch.enq === "detalhe") {
+          t = t.replace(/de corpo inteiro/gi, "em detalhe bem de perto");
+          t = t.replace(/corpo inteiro/gi, "detalhe bem de perto");
+          t = t.replace(/\bclose (no rosto|na pele|do rosto|final do rosto)[^,.;]*/gi, "detalhe bem de perto");
+          t = t.replace(/vira o rosto pra câmera/gi, "mostra o detalhe pra câmera");
+          t = t.replace(/olhando pra câmera/gi, "mostrando o detalhe pra câmera");
+          t = t.replace(/meio corpo/gi, "detalhe bem de perto");
+        }
+        if (/^(lateral|ombro|pov|cima)$/.test(ch.ang)) {
+          t = t.replace(/olhando pra câmera/gi, "em cena");
+          t = t.replace(/olha pra câmera/gi, "segue em cena");
+          t = t.replace(/de frente pro espelho/gi, "diante do espelho");
+          t = t.replace(/para de frente/gi, "para em cena");
+          t = t.replace(/fala direto pra câmera/gi, "fala em cena");
+          t = t.replace(/direto pra câmera/gi, "em cena");
+        }
+        if (ch.ang === "frontal") {
+          t = t.replace(/de perfil/gi, "de frente");
+          t = t.replace(/ângulo lateral/gi, "ângulo frontal");
+        }
+        return t.replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").trim();
+      }
+      function renderCameraBox() {
+        var box = $("camera-box");
+        if (!box) return;
+        var s = selectedStyle();
+        var prof = s ? cameraProfile(s) : null;
+        if (!s || !prof) { box.hidden = true; box.innerHTML = ""; return; }
+        if (!styleState.camera) styleState.camera = { enq: "auto", ang: "auto" };
+        box.hidden = false;
+        box.innerHTML = "";
+        var h4 = document.createElement("h4"); h4.textContent = "Câmera"; box.appendChild(h4);
+        var sub = document.createElement("p");
+        sub.textContent = prof.nota || "Enquadramento e ângulo valem pra todos os clipes. Automático = o padrão do estilo.";
+        box.appendChild(sub);
+        function row(label, key, keys, table) {
+          if (!keys.length) return;
+          var g = document.createElement("div"); g.className = "vo-group";
+          var sp = document.createElement("span"); sp.textContent = label; g.appendChild(sp);
+          var chips = document.createElement("div"); chips.className = "vo-chips";
+          keys.forEach(function (k) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "chip";
+            b.textContent = (prof.labels && prof.labels[k]) || table[k].label;
+            b.setAttribute("data-cam-" + key, k);
+            var atual = key === "enq" ? cameraChoice(s).enq : cameraChoice(s).ang;
+            b.setAttribute("aria-pressed", atual === k ? "true" : "false");
+            b.addEventListener("click", function () {
+              styleState.camera[key] = k;
+              renderCameraBox();
+              syncFunnelPrompt(); syncPrompt();
+            });
+            chips.appendChild(b);
+          });
+          g.appendChild(chips); box.appendChild(g);
+        }
+        row("Enquadramento", "enq", prof.enq, CAM_ENQ);
+        row("Ângulo de câmera", "ang", prof.ang, CAM_ANG);
+      }
       function tutorialSteps(clipes) {
         if (clipes <= 1) return [
           "Copia o prompt e gera no Flow (Veo, vertical 9:16).",
@@ -3784,7 +3984,7 @@
         if (palavras(out) > 26 && partes.length > 1) out = ultima; /* fecho/CTA manda */
         return out;
       }
-      function youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, voz) {
+      function youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, voz, camCurta) {
         var fala = youtubeFala(s, falas);
         var vozCurta = "";
         if (voz) {
@@ -3825,6 +4025,7 @@
               : acoesSel.length > 1 ? lv.acao - Math.ceil(4 / (acoesSel.length - 1)) : lv.acao;
             return trimWords(a.replace(/\.$/, ""), Math.max(6, orc));
           }).join("; depois ") + ".");
+          if (camCurta) lines.push("Câmera: " + camCurta + ".");
           lines.push(fala
             ? "Fala exata (pt-BR), só isto: \u201c" + fala + "\u201d" +
               (lv.voz && vozCurta ? " (" + vozCurta + ")" : "") + "."
@@ -3906,7 +4107,7 @@
           }
         }
         var visual = trimWords(cleanDirection(s.v).split(". ")[0].replace(/\.$/, ""), 18);
-        var camera = trimWords(cleanDirection(s.cam).split(";")[0].replace(/\.$/, ""), 14);
+        var camera = cameraLine(s, trimWords(cleanDirection(s.cam).split(";")[0].replace(/\.$/, ""), 14));
         var continuo = !/corte/i.test(s.cam.replace(/sem cortes[^.;]*/gi, ""));
         var narCurto = trimWords(cleanDirection(s.nar).split(";")[0].replace(/\.$/, ""), 7).toLowerCase();
         var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, rawAnswers, clipes, st) : null;
@@ -3922,6 +4123,10 @@
             acoes[alvo] += " — especificação da cena: " + trimWords(cleanAns(filled[ai]), 12);
           });
         }
+        visual = sanitizeCameraText(visual, s);
+        cena = sanitizeCameraText(cena, s);
+        pessoa = sanitizeCameraText(pessoa, s);
+        acoes = acoes.map(function (a) { return sanitizeCameraText(a, s); });
         var blocks = [];
         var clipTexts = [];
         for (var i = 0; i < clipes; i++) {
@@ -3969,7 +4174,7 @@
           muse: musePrompt(s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit),
           claude: destinoPrompt("claude", s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit, vozDestino),
           antigravity: destinoPrompt("antigravity", s, visual, cena, rotuloPessoa, pessoa, camera, acoes, falas, kit, vozDestino),
-          youtube: youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, vozDestino)
+          youtube: youtubePrompt(s, visual, cena, rotuloPessoa, pessoa, acoes, falas, headline, vozDestino, cameraCurta(s))
         };
       }
       function stylePrompt(s) { return stylePromptParts(s).prompt; }
@@ -4116,6 +4321,7 @@
             "Responde uma pergunta de cada vez. O prompt nasce das tuas respostas.";
           renderFunnel();
           renderPersonagemBox();
+          renderCameraBox();
           syncFunnelPrompt(); syncPrompt();
         }
         renderStyleCards();
@@ -4394,6 +4600,7 @@
         styleState.cat = "Todas";
         styleState.q = "";
         styleState.personagem = { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" };
+        styleState.camera = { enq: "auto", ang: "auto" };
         videoOpts.texto = "sem"; videoOpts.formato = "9:16 vertical";
         videoOpts.duracao = "Sem limite · automático"; videoOpts.tom = "Natural";
         ["texto", "formato", "duracao", "tom"].forEach(function (k) { applyOpt(k, videoOpts[k]); });
@@ -4541,7 +4748,53 @@
   ];
   var VISUAL = ["Foto realista","3D toy / diorama","Anime 2D","Ilustração flat","Cinematográfico","Render 3D"];
   var RATIOS = ["9:16 vertical","4:5 retrato","1:1 quadrado","16:9 horizontal"];
-  var state = {style:STYLES[0], visual:VISUAL[0], ratio:STYLES[0].ratio, texto:"sem"};
+  var state = {style:STYLES[0], visual:VISUAL[0], ratio:STYLES[0].ratio, texto:"sem", enq:"auto", ang:"auto"};
+  /* enquadramento/ângulo da foto (2026-12-30): especificação, filtrado por tipo */
+  var IMG_ENQ = {
+    auto:{label:"Automático", frase:"", en:""},
+    rosto:{label:"Close no rosto", frase:"close no rosto, rosto ocupando o quadro", en:"close-up of the face filling the frame"},
+    meio:{label:"Meio corpo", frase:"meio corpo, da cintura pra cima", en:"medium shot, waist up"},
+    inteiro:{label:"Corpo inteiro", frase:"corpo inteiro no quadro, dos pés à cabeça", en:"full body in frame, head to feet"},
+    detalhe:{label:"Detalhe bem de perto", frase:"detalhe bem de perto, textura e acabamento visíveis", en:"extreme close-up detail, texture clearly visible"},
+    cena:{label:"Cena inteira", frase:"cena inteira no quadro, ambiente todo visível", en:"wide shot, whole scene visible"}
+  };
+  var IMG_ANG = {
+    auto:{label:"Automático", frase:"", en:""},
+    frontal:{label:"Frontal", frase:"ângulo frontal, câmera de frente", en:"front angle, camera facing the subject"},
+    tres:{label:"Três quartos (3/4)", frase:"ângulo três quartos (3/4)", en:"three-quarter angle"},
+    lateral:{label:"Lateral / perfil", frase:"ângulo lateral, de perfil", en:"side profile angle"},
+    ombro:{label:"Por cima do ombro", frase:"câmera por cima do ombro", en:"over-the-shoulder camera"},
+    cima:{label:"Vista de cima", frase:"vista de cima", en:"top-down view"},
+    baixo:{label:"Ângulo baixo", frase:"ângulo baixo, de baixo pra cima", en:"low angle, looking up"},
+    pov:{label:"POV / primeira pessoa", frase:"POV, primeira pessoa (câmera nos olhos)", en:"POV first-person view"}
+  };
+  function imgCamOpts(){
+    var id = state.style.id;
+    if (id === "logo") return {enq:[], ang:[]};
+    if (id === "cenario") return {enq:["auto","cena","detalhe"], ang:["auto","frontal","cima","baixo","tres"]};
+    if (id === "produto") return {enq:["auto","inteiro","detalhe"], ang:["auto","frontal","tres","lateral","cima","baixo"],
+      labels:{inteiro:"Produto inteiro"}};
+    return {enq:["auto","rosto","meio","inteiro","detalhe"],
+            ang:["auto","frontal","tres","lateral","ombro","cima","baixo","pov"]};
+  }
+  function imgCamChoice(){
+    var o = imgCamOpts();
+    return { enq: o.enq.indexOf(state.enq) >= 0 ? state.enq : "auto",
+             ang: o.ang.indexOf(state.ang) >= 0 ? state.ang : "auto", opts:o };
+  }
+  function imgSanitizeBase(base, en){
+    var ch = imgCamChoice();
+    if (ch.enq === "auto") return base;
+    var t = base;
+    if (en) {
+      if (ch.enq !== "inteiro") t = t.replace(/Full-body character/gi, "Character").replace(/whole product centered/gi, "product centered");
+      if (ch.enq === "detalhe") t = t.replace(/one big character in the foreground/gi, "one main detail in the foreground");
+    } else {
+      if (ch.enq !== "inteiro") t = t.replace(/Personagem de corpo inteiro/gi, "Personagem").replace(/produto inteiro e centralizado/gi, "produto centralizado");
+      if (ch.enq === "detalhe") t = t.replace(/um único personagem grande em primeiro plano/gi, "um único detalhe principal em primeiro plano");
+    }
+    return t;
+  }
   function $(id){return document.getElementById(id);}
   function chips(el, items, get, set){
     el.innerHTML = "";
@@ -4565,7 +4818,12 @@
       logo:"frasco de laboratório com botão de play dentro",
       post:"criador gravando vídeo no quarto com ring light"};
     linhas.push("Crie uma imagem com este assunto principal em cena: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".");
-    linhas.push(state.style.base + ".");
+    linhas.push(imgSanitizeBase(state.style.base, false) + ".");
+    var camCh = imgCamChoice();
+    var camPartes = [];
+    if (camCh.enq !== "auto") camPartes.push("enquadramento em " + IMG_ENQ[camCh.enq].frase);
+    if (camCh.ang !== "auto") camPartes.push(IMG_ANG[camCh.ang].frase);
+    if (camPartes.length) linhas.push("Câmera: " + camPartes.join(", ") + ".");
     linhas.push("Clima e detalhes da cena: " + (extra || "luz bonita, cores vivas e composição limpa") + ".");
     linhas.push("Estilo visual " + state.visual.toLowerCase() + ", formato " + state.ratio + ", alta resolução, imagem nítida.");
     if (state.texto === "com") {
@@ -4606,13 +4864,17 @@
     var VISUAL_EN = {"Foto realista":"realistic photo","3D toy / diorama":"3D toy diorama",
       "Anime 2D":"2D anime","Ilustração flat":"flat illustration",
       "Cinematográfico":"cinematic","Render 3D":"3D render"};
-    var base = BASE_EN[state.style.id] || BASE_EN.post;
+    var base = imgSanitizeBase(BASE_EN[state.style.id] || BASE_EN.post, true);
     var detalhes = extra || "beautiful light, vivid colors, clean composition";
     function build(b, d){
       var linhas = [
         "Create an image: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".",
         b + ".",
         "Details: " + d + ".",
+        (function(){ var c2 = imgCamChoice(), pp = [];
+          if (c2.enq !== "auto") pp.push("framing: " + IMG_ENQ[c2.enq].en);
+          if (c2.ang !== "auto") pp.push(IMG_ANG[c2.ang].en);
+          return pp.length ? "Camera: " + pp.join(", ") + "." : null; })(),
         "Visual style: " + (VISUAL_EN[state.visual] || state.visual) + ", format " + state.ratio +
           ", high resolution, sharp image."
       ];
@@ -4623,7 +4885,7 @@
       } else {
         linhas.push("No text, letters, numbers, logos or watermarks in the image.");
       }
-      return linhas.join("\n");
+      return linhas.filter(Boolean).join("\n");
     }
     function trimW(s2, max){
       var w = s2.trim().split(/\s+/).filter(Boolean);
@@ -4676,6 +4938,13 @@
     });
     chips($("img-visual"), VISUAL, function(){return state.visual;}, function(it){ state.visual = it; });
     chips($("img-ratio"), RATIOS, function(){return state.ratio;}, function(it){ state.ratio = it; });
+    var camO = imgCamOpts(), camAtual = imgCamChoice();
+    $("img-enq-wrap").hidden = !camO.enq.length;
+    $("img-ang-wrap").hidden = !camO.ang.length;
+    chips($("img-enq"), camO.enq.map(function(k){return {id:k, label:(camO.labels&&camO.labels[k])||IMG_ENQ[k].label};}),
+      function(){return camAtual.enq;}, function(it){ state.enq = it.id; });
+    chips($("img-ang"), camO.ang.map(function(k){return {id:k, label:IMG_ANG[k].label};}),
+      function(){return camAtual.ang;}, function(it){ state.ang = it.id; });
     Array.prototype.forEach.call($("img-texto").querySelectorAll(".chip"), function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-val") === state.texto ? "true" : "false");
     });
