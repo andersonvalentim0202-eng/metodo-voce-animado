@@ -411,6 +411,11 @@
       .funnel-nav .btn{min-height:48px}
       .funnel-nav .btn.primary{flex:0 1 auto;padding:0 26px}
       .funnel-skip{margin-left:auto;padding:10px 2px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600}
+      .funnel-random-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 4px;padding:12px 16px;border:1px dashed rgba(167,139,250,.65);border-radius:14px;background:rgba(124,58,237,.14);color:#ddd6fe;font-size:15px;font-weight:800;cursor:pointer}
+      .funnel-random-all:hover{background:rgba(124,58,237,.24)}
+      .funnel-random{min-height:44px;padding:10px 14px;border:1px solid rgba(167,139,250,.55);border-radius:999px;background:rgba(124,58,237,.14);color:#ddd6fe;font-size:14px;font-weight:800;cursor:pointer}
+      .funnel-random:hover{background:rgba(124,58,237,.26)}
+      .funnel-nav{flex-wrap:wrap}
       .funnel-skip:hover{color:var(--orange-dark)}
       .funnel-dots{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
       .funnel-dot{
@@ -3074,6 +3079,296 @@
         if (/bastidores|motion tipografico/.test(normText(s.n))) return "Infoproduto";
         return "Produto físico";
       }
+      /* ===== aleatório coerente (2026-12-30): kits completos por estilo —
+         produto/dor/prova/CTA do mesmo nicho, nunca mistura de assuntos.
+         Venda: 5º item é o tipo de produto. O kit do exemplo (placeholder)
+         entra como mais uma opção em kitsFor(). ===== */
+      var RANDOM_KITS = {
+        "Humor 3D toy / diorama": [
+          ["dois primos que se provocam desde criança","dormir de conchinha no sofá da vó sem ninguém perceber","por que você quer tanto saber as 3 formas?","manda pro primo que toparia na hora"],
+          ["dois colegas de trabalho inseparáveis","tomar banho depois do futebol sem ninguém perceber","confessa: você clicou pra aprender, né?","envia pro colega sem explicar nada"]],
+        "Toy 3D curto (10s)": [
+          ["um boneco de óculos escuros e o amigo dele","ele tenta entrar na piscina sem molhar o cabelo","a boia fura e ele afunda de óculos e tudo","ele olha pra câmera: era só pular normal"],
+          ["uma boneca fitness de garrafinha na mão","ela tenta subir a escada rolante ao contrário","a garrafinha rola e todo mundo desce atrás","ela senta no degrau: treino de hoje tá pago"]],
+        "Diorama blocado": [
+          ["dois vizinhos quadradinhos brigando pelo Wi-Fi","um rouba a senha do outro e muda o nome da rede","a rua inteira se conecta na rede com nome de provocação","o bairro inteiro vira uma lan house de blocos"],
+          ["uma família blocada no domingo de churrasco","o tio blocado assume a churrasqueira sem saber acender","a fumaça monta uma nuvem quadrada sobre a casa","o churrasco vira delivery e ninguém percebe"]],
+        "Stickman humor / história": [
+          ["um cara comum que sempre se ferra no banco","a fila anda só quando ele troca de fila","ele volta pra fila antiga e ela para de novo","o banco fecha com ele sendo o próximo"],
+          ["um estudante que estuda sempre na véspera","ele decora a matéria errada a noite inteira","na prova, a única questão que ele sabe é o nome","ele tira nota máxima na redação sobre desespero"]],
+        "Doodle 2D — piada narrada": [
+          ["um cachorro que finge não entender nada","o dono fala baixo pra ele não ouvir a palavra passeio","o cachorro já está de coleira na porta","ele só finge quando é pra tomar banho"],
+          ["uma sogra e o genro na ceia de Natal","o genro elogia a comida antes de provar","ele descobre que o prato era da vizinha","a sogra serve o prato dela e ele tem que elogiar de novo"]],
+        "Objeto falante (fruta/coisa)": [
+          ["um pepino cansado de virar piada","ninguém me compra pra salada, só pra meme","ele foge da feira e pede asilo na geladeira","respeita o pepino, pô"],
+          ["um carregador de celular estressado","todo mundo me puxa pelo fio e reclama que quebro","ele se esconde atrás do sofá por uma semana","sem mim vocês não são ninguém"]],
+        "Esquete multi-personagem IA": [
+          ["mãe, filho adulto e a tia fofoqueira","quem pegou o carregador que estava na sala","cada um apresenta um álibi pior que o outro","a mãe confessa que guardou pra dar lição"],
+          ["dois irmãos e a avó no almoço de domingo","quem vai lavar a louça depois do almoço","os irmãos inventam compromisso ao mesmo tempo","a avó já tinha contratado a vizinha e cobra dos dois"]],
+        "Meme story animado": [
+          ["eu, no meu primeiro dia de academia","confundi o personal com um aluno e pedi ajuda","ele me passou um treino de competição","descobri no dia seguinte, sem conseguir andar"],
+          ["eu, tentando impressionar no primeiro encontro","levei ela no restaurante que eu achei chique","era o rodízio que ela tinha acabado de sair do trabalho","ela ganhou a refeição de graça e eu virei lenda"]],
+        "Cartoon rubber hose (anos 30)": [
+          ["um gatinho de cartola e luvas brancas","tenta pescar um peixe que usa o anzol de balanço","o peixe pesca o gato e dança com ele","os dois voltam ao início dançando juntos"],
+          ["um coelhinho mensageiro de bicicleta","entrega uma carta que sempre volta pra ele","a carta ganha asas e foge pela cidade","ele entrega a si mesmo no endereço final"]],
+        "Quiz / desafio visual": [
+          ["ache o erro na foto da sala de estar","quantos relógios tem nessa imagem?","são 5 — um está no reflexo da TV","comenta quantos você achou"],
+          ["ilusão de ótica com animais escondidos","quantos pássaros estão camuflados na árvore?","são 9 — três são só sombras","marca quem erra sempre"]],
+        "Anime / manhwa narrado": [
+          ["a aluna nova e o capitão do time da escola","ela entra no time disfarçada pra provar que joga melhor","ele descobre o disfarce no jogo decisivo","ele passa a bola pra ela na frente de todo mundo"],
+          ["dois rivais de infância na mesma turma","são obrigados a fazer o trabalho final juntos","o trabalho revela um segredo de família dos dois","gancho pra parte 2 com a foto antiga"]],
+        "Motion comic / história narrada": [
+          ["Dia 1 — você aceita vender o carro pra um desconhecido","cada dia o comprador some mais um pouco","você descobre multas e crimes no seu nome","uma mensagem dele muda tudo no fim"],
+          ["Dia 1 — você empresta seu nome pra um amigo","a dívida cresce e as cobranças chegam na sua casa","você perde o emprego por causa do nome sujo","o amigo reaparece com uma proposta pior"]],
+        "Canal dark POV longo": [
+          ["você vira entregador de encomendas sem saber o conteúdo","aceita uma entrega fora do aplicativo por dinheiro rápido","a polícia bate na sua porta com as câmeras da rua","ele conta tudo e recomeça do zero"],
+          ["você aluga seu nome pra abrir uma conta pra um conhecido","o dinheiro entra e sai sem você tocar","o banco bloqueia tudo e chama pra depor","ele paga o preço sozinho"]],
+        "Novelinha / micro-drama vertical": [
+          ["a empregada que criou o filho da patroa","o patrão esconde que ela é a mãe de verdade","o teste de DNA aparece no jantar de família","ela abre a porta e vê o filho chamando outra de mãe"],
+          ["a vendedora humilde da feira","o cliente rico é o pai que a abandonou","a esposa dele reconhece o colar da menina","ele volta no dia seguinte com a verdade na mão"]],
+        "Terror / creepypasta narrado": [
+          ["prédio antigo onde o elevador para num andar que não existe","se a porta abrir no andar escuro, não desce","ele desce pra provar que é besteira","final aberto, sem explicar tudo"],
+          ["estrada de terra onde o GPS sempre recalcula pro mesmo ponto","nunca pare pro carona de chapéu na curva","ele para porque o carro morre bem ali","o carona some e o banco fica molhado"]],
+        "True crime / mistério": [
+          ["o sumiço da noiva na véspera do casamento","o vestido foi encontrado dobrado na beira do rio","o noivo mudou a versão quatro vezes","onde está a câmera da capela naquela noite?"],
+          ["o roubo impossível do cofre do banco","o alarme nunca disparou e nada foi arrombado","só três pessoas sabiam a senha nova","quem trocou a senha naquela tarde?"]],
+        "História bíblica / mitologia": [
+          ["José vendido pelos próprios irmãos","ninguém acreditava nos sonhos dele","ele interpreta o sonho do faraó e vira governador","o sonho que parecia loucura salvou um povo"],
+          ["Daniel na cova dos leões","ele se recusa a parar de orar mesmo com o decreto","os leões amanhecem deitados ao lado dele","a fé dele calou a boca dos leões"]],
+        "Documentário histórico em papel": [
+          ["a biblioteca de Alexandria","era o maior centro de conhecimento do mundo antigo","incêndios e guerras apagaram séculos de saber","o que perdemos ali nunca foi recuperado"],
+          ["a construção das pirâmides do Egito","milhares de trabalhadores e blocos de toneladas","a precisão delas desafia engenheiros até hoje","elas seguem de pé há mais de 4 mil anos"]],
+        "Personagem recorrente / lore": [
+          ["gatinho mal-humorado de gravata borboleta","isso aí eu já sabia","ele tenta dar aula de etiqueta pros cachorros da rua","referência ao episódio da poça de lama"],
+          ["vovozinha gamer de fone gigante","segura essa, noob","ela entra no campeonato do bairro valendo o troféu","o neto descobre que ela é a lenda do servidor"]],
+        "Infantil — conto e música": [
+          ["tartaruguinha que tinha medo de nadar","coragem pra tentar pela primeira vez","ela canta e os peixinhos respondem em coro","final feliz com todo mundo nadando junto"],
+          ["elefantinho que esquecia de escovar os dentes","cuidar dos dentinhos todos os dias","o refrão da escova que dança se repete","final feliz com o sorriso brilhando"]],
+        "UGC realista (pessoa pra câmera)": [
+          ["programa de treino em casa pra emagrecer","treina, treina, treina e não emagrece","mostra o treino da semana no celular e a roupa servindo de novo","Saiba mais","Infoproduto"],
+          ["material didático de atividades pra imprimir","ficar sem material didático pra escola, no começo do ano na volta às aulas","páginas do material prontas pra imprimir na mesa","Saiba mais","Infoproduto"],
+          ["sérum facial pra manchas","mancha no rosto que não sai com nada","antes e depois no espelho do banheiro, mesma luz","Link na bio","Produto físico"],
+          ["app de prompt profissional pra anúncios","falta de prompt profissional para criar criativos de anúncios","celular na mão mostrando o anúncio pronto tocando na tela","Saiba mais","App/ferramenta"],
+          ["pneu novo com instalação inclusa","pneu careca e o carro derrapando na chuva","pneu careca do lado do pneu novo na loja","Comenta EU QUERO","Produto físico"],
+          ["planilha de controle de gastos da casa","salário acaba antes do mês e ninguém sabe pra onde foi","planilha preenchida no notebook com as contas organizadas","Saiba mais","Infoproduto"]],
+        "Review / unboxing IA": [
+          ["air fryer compacta de 4 litros","fritura sem óleo e sem sujeira na cozinha","batata crocante saindo em 15 minutos com a cozinha limpa","vale pra quem cozinha pra dois / link na descrição","Produto físico"],
+          ["fone bluetooth com cancelamento de ruído","barulho do ônibus atrapalhando o trabalho","liga o cancelamento no meio da rua movimentada","vale pra quem trabalha fora / link na descrição","Produto físico"],
+          ["organizador de cabos pra mesa de trabalho","mesa cheia de fio embolado atrás do monitor","antes e depois da mesa em 2 minutos","vale pra home office / link na descrição","Produto físico"]],
+        "Antes / depois": [
+          ["guarda-roupa bagunçado","roupa amontoada, porta nem fecha direito","3 passos: tirar tudo, separar e dobrar por cor","pausa no resultado + quer o passo a passo?","Produto físico"],
+          ["pele com manchas e sem brilho","espelho com luz dura mostrando cada mancha","rotina de 3 passos no banheiro, mesma luz","pausa no depois + quer a rotina completa?","Produto físico"],
+          ["logo amadora de uma confeitaria","logo torta feita no celular, sem leitura","redesenho em 3 etapas na tela","pausa na logo nova + quer a tua assim?","Serviço"]],
+        "Produto macro / ASMR de produto": [
+          ["chocolate artesanal recheado","quebrar a barra e o recheio escorrendo devagar","Estúdio limpo","nome do produto + link na bio","Produto físico"],
+          ["perfume importado de frasco dourado","spray em câmera lenta com gotas brilhando","Fundo colorido da marca","nome do produto + link na bio","Produto físico"],
+          ["gloss labial com brilho espelhado","aplicador puxando a textura brilhante bem de perto","Mesa de madeira","nome do produto + link na bio","Produto físico"]],
+        "Fashion try-on / lookbook": [
+          ["conjunto de academia cintura alta","natural, corpo real, sem glamour exagerado","Dia a dia","caimento que não marca e tecido que não fica transparente","Produto físico"],
+          ["vestido midi de festa com fenda","elegante, cabelo preso e maquiagem leve","Festa","caimento, tecido e preço na tela","Produto físico"],
+          ["alfaiataria feminina pra trabalho","postura confiante, visual limpo de escritório","Trabalho","modelagem que alonga e não aperta na cintura","Produto físico"]],
+        "Receita POV": [
+          ["frango crocante na air fryer","a casquinha dourada quebrando no corte","cortar e mostrar o suco escorrendo por dentro","Salva pra fazer depois","Produto físico"],
+          ["macarrão cremoso de uma panela só","queijo puxando na colherada","levantar a massa com o molho escorrendo","Comenta se quer a receita","Produto físico"],
+          ["brigadeiro de colher com granulado belga","chocolate derretendo e brilhando na panela","colherada lenta mostrando a textura cremosa","Manda pra quem ama cozinhar","Produto físico"]],
+        "Bastidores em etapas": [
+          ["vídeos de humor 3D com IA","o vídeo pronto que passou de 100 mil views","premissa → cenas → narração → capa","Comenta KIT","Infoproduto"],
+          ["bolos decorados sob encomenda","o bolo finalizado girando na bancada","massa → recheio → cobertura → decoração","Link na bio","Serviço"],
+          ["loja de roupas femininas no Instagram","o look que esgotou em um dia","escolha das peças → provador → foto → postagem","Saiba mais","Produto físico"]],
+        "Motion tipográfico P&B": [
+          ["material de atividades pra volta às aulas","centenas de páginas prontas pra imprimir","escolher → imprimir → usar na sala","garante o teu no link","Infoproduto"],
+          ["programa de treino em casa","treino guiado sem sair de casa","aquecer → treinar → alongar","garante o teu no link","Infoproduto"],
+          ["pack completo pra produzir vídeos virais","4 vídeos acima de 100 mil views","premissa → produção → postagem","garante o teu no link","Infoproduto"]],
+        "Por dentro das coisas (explodida)": [
+          ["trava eletrônica de porta","como ela sabe que é você chegando?","o motorzinho que gira a lingueta por dentro","sem ele, a porta não abre nem com a senha certa"],
+          ["motor de geladeira","como ela gela sem fazer gelo o tempo todo?","o compressor que empurra o gás pelo circuito","sem ele, sua comida estraga em um dia"]],
+        "Montagem narrada peça por peça": [
+          ["um computador gamer","placa-mãe, processador, memória, placa de vídeo","uma ideia curta por peça enquanto encaixa","liga e o jogo abre em segundos"],
+          ["um relógio mecânico","mola, engrenagens, ponteiros e caixa","cada engrenagem empurra a próxima no ritmo certo","os ponteiros começam a andar sozinhos"]],
+        "Simulador com HUD": [
+          ["cair de um prédio de 50 andares","velocidade, altura e dano subindo no HUD","alerta vermelho a 10 metros do chão","sobreviveu com 3% de vida"],
+          ["gastar 1 milhão em 24 horas","dinheiro restante e tempo no HUD","compras absurdas esvaziando o saldo","sobraram 12 reais e um iate"]],
+        "Whiteboard animado": [
+          ["como funciona o cartão de crédito","comprar agora e a fatura assustar depois","limite → fatura → juros do rotativo","cartão é ferramenta, não salário extra"],
+          ["por que o tempo passa mais rápido adulto","anos voando depois dos 30","rotina → memória → percepção do tempo","novidade faz o tempo andar devagar de novo"]],
+        "Infográfico animado": [
+          ["brasileiro passa mais de 9h por dia no celular","mais tempo que dormindo","3 dados curtos que sustentam a ideia","a frase final que resume tudo"],
+          ["uma garrafa plástica leva 450 anos pra sumir","mais que a história de muitos países","produção, descarte e tempo de decomposição","a gente usa por minutos o que dura séculos"]],
+        "Esqueleto de vidro / corpo por dentro": [
+          ["ficar sem dormir por 24 horas","cérebro e coração trabalhando no limite","a pressão sobe e a atenção desaba","uma noite sem dormir bagunça o corpo por dias"],
+          ["prender o espirro com força","ouvido, garganta e vasos da cabeça","a pressão procura outra saída pelo corpo","espirrar pra dentro pode machucar de verdade"]],
+        "Comparação de tamanho / escala": [
+          ["animais do menor ao maior","uma formiga","a baleia azul","uma pessoa do lado pra dar escala"],
+          ["prédios famosos do mundo","uma casa de dois andares","o prédio mais alto do planeta","uma pessoa na base olhando pra cima"]],
+        "Curiosidades / Top 5": [
+          ["fatos bizarros do corpo humano","o fato que você promete no gancho","lista rápida do 5 ao 2","o nº 1 você não vai acreditar"],
+          ["coisas que os animais fazem e você não sabia","o animal que dorme de olho aberto","lista rápida do 5 ao 2","o último parece inventado, mas é real"]],
+        "Mapa animado / geografia e história": [
+          ["a expansão do Império Romano","uma cidadezinha na Itália","a batalha que mudou o território","fronteiras de hoje sobrepostas"],
+          ["a rota das grandes navegações","um porto em Portugal","a travessia do Atlântico sem mapa confiável","o mapa final com os continentes ligados"]],
+        "Finanças / motivacional explicativo": [
+          ["salário acaba antes do mês","parcelar tudo sem perceber","guardar 10% no dia que recebe","em 5 anos vira uma reserva de verdade (sem promessa de renda)"],
+          ["dívida do cartão só crescendo","pagar só o mínimo da fatura","trocar a dívida cara por uma barata e quitar","o juro que você para de pagar vira seu aliado"]],
+        "ASMR visual sem fala": [
+          ["mel dourado escorrendo","derramar devagar sobre a colher","o fio de mel bem de perto","Suave e claro"],
+          ["areia cinética colorida","cortar blocos que desmancham devagar","o corte limpo bem de perto","Colorido vibrante"]],
+        "Lo-fi / loop ambiente": [
+          ["janela com chuva e quarto quente","personagem estudando com café","chuva + música lo-fi contínua","vapor da xícara subindo em loop"],
+          ["varanda ao entardecer com rede","personagem lendo com o gato no colo","vento leve e pássaros ao fundo","a rede balançando em loop perfeito"]],
+        "Looping physics / satisfying 3D": [
+          ["bolinha quicando dentro de anéis girando","ela escapa ou não escapa?","contador de voltas e velocidade subindo","ela escapa e volta pro começo"],
+          ["dominós coloridos caindo em espiral","o último derruba o primeiro?","a espiral acelera a cada volta","o loop recomeça sem corte"]],
+        "Clipe musical IA": [
+          ["música original sobre saudade da cidade natal","cantora anime numa cidade neon","ela voa sobre a cidade no beat do refrão","Neon / cyberpunk"],
+          ["música original sobre recomeçar do zero","cantor 3D fofo numa estrada ao amanhecer","o sol nasce atrás dele no refrão","3D fofo"]],
+        "Trailer fake (filme original)": [
+          ["terror levado a sério","A Última Ligação","ele tem 24h pra descobrir quem liga do além","em breve + frase que arrepia"],
+          ["faroeste levado a sério","O Último Trem pra Cidade Morta","o pistoleiro volta pra acertar uma dívida antiga","em breve + frase de impacto"]],
+        "POV primeira pessoa cinematográfico": [
+          ["uma cidade onde ninguém pode falar","quem fala, some","todo mundo se comunica por bilhetes","você fala ou fica em silêncio?"],
+          ["um hotel onde o quarto muda a cada noite","nunca durma duas noites no mesmo quarto","as fotos da parede mudam com você dentro","você sai ou fica pra última noite?"]],
+        "Pixel art / retro game": [
+          ["cavaleirinho pixel na floresta","pegar a chave e abrir o baú","slime gigante guardando a ponte","Game over engraçado"],
+          ["astronautinha pixel na lua","coletar as 5 estrelas da fase","meteoros caindo no caminho","Vitória"]],
+        "Claymation / stop motion": [
+          ["dinossaurinho verde de olhos grandes","alcançar o pote de biscoitos","ele estica inteiro e cai de cara","ele vira uma escada de si mesmo"],
+          ["caracolzinho de massinha apressado","chegar na festa antes da chuva","a concha derrete e vira guarda-chuva","ele chega seco e vira o herói da festa"]],
+        "Aquarela / storybook": [
+          ["raposinha que colecionava estrelas","floresta em aquarela ao entardecer","as estrelas descem pra brincar","dividir brilha mais que guardar"],
+          ["barquinho de papel que sonhava com o mar","riacho em aquarela entre as pedras","a chuva enche o riacho e ele navega de verdade","sonho pequeno também chega longe"]],
+        "Cyberpunk / neon": [
+          ["entregadora de moto com jaqueta neon","entrega misteriosa na rua chuvosa","letreiros neon refletindo no asfalto","ela olha pra câmera e some na chuva"],
+          ["hacker de capuz com óculos luminosos","invade o servidor da torre mais alta","hologramas explodem ao redor dele","ele sorri e a cidade apaga por um segundo"]],
+        "Vintage / VHS / found footage": [
+          ["aniversário de família, 1994","sala de estar com TV de tubo","uma pessoa a mais no fundo, parada","corta no pior momento, com glitch"],
+          ["viagem de praia da família, 1989","casa de praia com ventilador barulhento","alguém acena da janela de um quarto vazio","a fita rebobina sozinha no fim"]],
+        "Papel recortado / colagem": [
+          ["como a internet mudou o Brasil","recortes de revista, fotos e manchetes","peça por peça colando na tela","a frase final da manchete colada com fita"],
+          ["a história do futebol brasileiro","fotos antigas, recortes de jornal e bandeiras","as copas se montando em colagem","a manchete final colada com fita"]
+        ]
+      };
+      function placeholderKit(s) {
+        var raw = FUNNELS[s.n] || FUNNEL_CATS[s.c] || [];
+        return raw.map(function (q) {
+          return (q[1] || "").replace(/^Ex\.:\s*/i, "").replace(/[“”"]/g, "").trim();
+        });
+      }
+      function kitsFor(s) {
+        var kits = (RANDOM_KITS[s.n] || []).slice();
+        var ph = placeholderKit(s);
+        if (ph.length && ph[0]) kits.push(ph);
+        return kits;
+      }
+      function kitTokens(txt) {
+        var stop = { para:1, pra:1, com:1, sem:1, que:1, uma:1, uns:1, das:1, dos:1, dele:1, dela:1, isso:1, esse:1, essa:1, voce:1, todo:1, toda:1, mais:1, muito:1, quando:1, onde:1, pelo:1, pela:1 };
+        return normText(txt || "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3 && !stop[w]; });
+      }
+      /* escolhe um kit coerente: pontua pelo que a pessoa já respondeu e
+         pelo contexto do nicho; sorteia entre os melhores, sem repetir o
+         sorteio imediatamente anterior quando há alternativa. */
+      function pickKit(s, answers) {
+        var kits = kitsFor(s);
+        if (!kits.length) return null;
+        var filled = (answers || []).filter(function (a) { return (a || "").trim(); }).join(" ");
+        var ctx = selectedStyleContext(s);
+        var refTokens = {}, ctxTokens = {};
+        kitTokens(filled).forEach(function (w) { refTokens[w] = 1; });
+        kitTokens(ctx ? ctx.label : "").forEach(function (w) { ctxTokens[w] = 1; });
+        var scored = kits.map(function (kit, i) {
+          var score = 0, ctxScore = 0, seen = {};
+          kitTokens(kit.join(" ")).forEach(function (w) {
+            if (seen[w]) return; seen[w] = 1;
+            if (refTokens[w]) score++;
+            if (ctxTokens[w]) ctxScore++;
+          });
+          return { kit: kit, i: i, score: score, ctxScore: ctxScore };
+        });
+        var max = Math.max.apply(null, scored.map(function (x) { return x.score; }));
+        var best = scored.filter(function (x) { return x.score === max; });
+        var ctxMax = Math.max.apply(null, best.map(function (x) { return x.ctxScore; }));
+        var pool = ctxMax > 0 ? best.filter(function (x) { return x.ctxScore === ctxMax; }) : best;
+        var lastKey = styleState.lastRandom && styleState.lastRandom[s.n];
+        var fresh = pool.filter(function (x) { return x.kit.join("|") !== lastKey; });
+        if (!fresh.length) fresh = best.filter(function (x) { return x.kit.join("|") !== lastKey; });
+        pool = fresh.length ? fresh : pool;
+        var chosen = pool[Math.floor(Math.random() * pool.length)];
+        if (!styleState.lastRandom) styleState.lastRandom = {};
+        styleState.lastRandom[s.n] = chosen.kit.join("|");
+        return chosen.kit;
+      }
+      /* índice da resposta de conteúdo -> índice no kit (venda tem o tipo
+         de produto inserido na posição 1 do funil) */
+      function kitIndexFor(s, step) {
+        if (s.c === "Produto/Venda") return step === 0 ? 0 : step - 1;
+        return step;
+      }
+      function showToast(msg) {
+        var t = $("toast"); if (!t) return;
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+      function randomStep(step) {
+        var s = selectedStyle(); if (!s) return;
+        var funnel = funnelFor(s);
+        var answers = answersFor(styleState.selected);
+        var q = funnel[step];
+        var value = "";
+        if (q.key === "tipoProduto") {
+          var kitT = pickKit(s, answers);
+          value = (kitT && kitT[4]) || inferTipoProduto(s, answers[0] || "");
+        } else if (q.key) {
+          var opts = q.chips.filter(function (c) { return c !== (answers[step] || q.def || ""); });
+          value = opts.length ? opts[Math.floor(Math.random() * opts.length)] : (q.def || "");
+        } else {
+          var kit = pickKit(s, answers);
+          value = kit ? (kit[kitIndexFor(s, step)] || "") : "";
+        }
+        if (!value) { funnelNext(); return; }
+        answers[step] = value;
+        if (q.key) applyOpt(q.key, value);
+        syncFunnelPrompt(); syncPrompt();
+        showToast("🎲 Aleatório: " + value);
+        funnelNext();
+      }
+      function skipStep(step) {
+        var s = selectedStyle(); if (!s) return;
+        var funnel = funnelFor(s);
+        var answers = answersFor(styleState.selected);
+        var q = funnel[step];
+        answers[step] = q.key ? (q.def || "") : "";
+        if (q.key) applyOpt(q.key, answers[step]);
+        syncFunnelPrompt(); syncPrompt();
+        funnelNext();
+      }
+      /* pular tudo: preenche só o que está vazio, com um kit só do mesmo
+         nicho; o que a pessoa já respondeu/escolheu fica intacto. */
+      function randomAll() {
+        var s = selectedStyle(); if (!s) return;
+        var funnel = funnelFor(s);
+        var answers = answersFor(styleState.selected);
+        var kit = pickKit(s, answers);
+        if (kit) {
+          funnel.forEach(function (q, i) {
+            if ((answers[i] || "").trim()) return;
+            if (q.key === "tipoProduto") {
+              answers[i] = kit[4] || inferTipoProduto(s, answers[0] || kit[0] || "");
+            } else if (q.key) {
+              answers[i] = q.def || "";
+              applyOpt(q.key, answers[i]);
+            } else {
+              answers[i] = kit[kitIndexFor(s, i)] || "";
+            }
+          });
+        }
+        styleState.step = funnel.length - 1;
+        renderFunnel();
+        syncFunnelPrompt(); syncPrompt();
+        showToast("🎲 Prompt aleatório do mesmo nicho gerado — confere e edita o que quiser.");
+        var gen = $("generate-big");
+        if (gen) gen.click();
+        else $("funnel-prompt").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
       /* frase grandona dos 9 humores: monta das 4 respostas, lacuna tracejada
          enquanto a resposta não vem. {n:lacuna} = resposta n ou o texto da lacuna. */
       var HUMOR_HEADLINES = {
@@ -4453,6 +4748,14 @@
         stepLabel.textContent = "Passo " + (step + 1) + " de " + funnel.length + " · " + s.n;
         card.appendChild(stepLabel);
 
+        var randomAllBtn = document.createElement("button");
+        randomAllBtn.type = "button";
+        randomAllBtn.className = "funnel-random-all";
+        randomAllBtn.id = "funnel-random-all";
+        randomAllBtn.textContent = "🎲 Gerar prompt aleatório (mesmo nicho)";
+        randomAllBtn.addEventListener("click", randomAll);
+        card.appendChild(randomAllBtn);
+
         var label = document.createElement("label");
         label.className = "funnel-q";
         label.htmlFor = "funnel-answer";
@@ -4520,14 +4823,19 @@
         next.textContent = step === funnel.length - 1 ? "Ver o prompt pronto" : "Continuar";
         next.addEventListener("click", funnelNext);
         nav.appendChild(next);
-        if (step < funnel.length - 1) {
-          var skip = document.createElement("button");
-          skip.type = "button";
-          skip.className = "funnel-skip";
-          skip.textContent = "Pular esta";
-          skip.addEventListener("click", funnelNext);
-          nav.appendChild(skip);
-        }
+        var rnd = document.createElement("button");
+        rnd.type = "button";
+        rnd.className = "funnel-random";
+        rnd.textContent = "🎲 Aleatório";
+        rnd.setAttribute("aria-label", "Preencher esta etapa com uma opção aleatória do mesmo nicho");
+        rnd.addEventListener("click", function () { randomStep(step); });
+        nav.appendChild(rnd);
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.className = "funnel-skip";
+        skip.textContent = "Pular etapa";
+        skip.addEventListener("click", function () { skipStep(step); });
+        nav.appendChild(skip);
         card.appendChild(nav);
 
         var dots = document.createElement("div");
@@ -5100,6 +5408,78 @@
   }
   $("tab-video").addEventListener("click", function(){ setMode(false); });
   $("tab-image").addEventListener("click", function(){ setMode(true); });
+
+  /* aleatório da imagem (2026-12-30): assunto+detalhe do mesmo tema */
+  var IMG_RANDOM = {
+    capa: [["boneco 3D chocado apontando pra câmera, boca aberta","fundo de churrasco desfocado, cores vivas"],
+           ["menina de óculos gigantes segurando um celular brilhando","quarto roxo com luz neon suave"],
+           ["cachorro de gravata olhando pra câmera com cara de culpado","sala de estar bagunçada ao fundo"]],
+    produto: [["tênis de corrida branco com detalhes laranja","fundo de estúdio limpo, sombra suave"],
+              ["perfume de frasco dourado com tampa de vidro","mesa de mármore com pétalas ao redor"],
+              ["fone bluetooth preto fosco aberto no estojo","mesa de trabalho escura com luz roxa"]],
+    personagem: [["menino de boné vermelho e moletom azul, sorrindo","parque ensolarado ao fundo"],
+                 ["vovozinha gamer de fone gigante e óculos","quarto com pôsteres de jogos"],
+                 ["robôzinho rabugento de boné vermelho","oficina cheia de ferramentas"]],
+    cenario: [["bar de churrasco à noite, luzes penduradas, fumaça da grelha","mesas de madeira e copos vazios"],
+              ["rua molhada com neon rosa e ciano refletindo no asfalto","chuva fina e neblina leve"],
+              ["cozinha de casa de manhã, luz entrando pela janela","bancada com frutas e xícara de café"]],
+    logo: [["frasco de laboratório com botão de play dentro","roxo sobre fundo escuro, traço limpo"],
+           ["xícara de café com vapor formando um coração","marrom e creme, estilo minimalista"],
+           ["raposa geométrica laranja de perfil","fundo branco, formas simples"]],
+    post: [["criador gravando vídeo no quarto com ring light","celular no tripé e parede com pôsteres"],
+           ["mãos segurando um celular com gráfico subindo","mesa de home office arrumada"],
+           ["mesa de café da manhã vista de cima","pão, frutas e suco em luz natural"]]
+  };
+  var imgLastRandom = "";
+  function imgPickKit(){
+    var pool = IMG_RANDOM[state.style.id] || IMG_RANDOM.post;
+    var cur = ($("img-assunto").value + " " + $("img-extra").value).toLowerCase();
+    var scored = pool.map(function(k){
+      var score = 0;
+      (k[0]+" "+k[1]).toLowerCase().split(/[^a-zà-ÿ0-9]+/).forEach(function(w){
+        if(w.length > 3 && cur.indexOf(w) !== -1) score++;
+      });
+      return {k:k, score:score};
+    });
+    var max = Math.max.apply(null, scored.map(function(x){return x.score;}));
+    var best = scored.filter(function(x){return x.score===max;});
+    var opts = best.filter(function(x){return x.k.join("|")!==imgLastRandom;});
+    if(!opts.length) opts = scored.filter(function(x){return x.k.join("|")!==imgLastRandom;});
+    if(!opts.length) opts = best;
+    var chosen = opts[Math.floor(Math.random()*opts.length)].k;
+    imgLastRandom = chosen.join("|");
+    return chosen;
+  }
+  function imgRandomAll(){
+    var kit = imgPickKit();
+    if(!$("img-assunto").value.trim()) $("img-assunto").value = kit[0];
+    if(!$("img-extra").value.trim()) $("img-extra").value = kit[1];
+    render();
+    var gen = $("generate-big");
+    if(gen) gen.click();
+  }
+  (function(){
+    var card = document.querySelector(".img-card");
+    if(!card || $("img-random-all")) return;
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
+    var b1 = document.createElement("button");
+    b1.type = "button"; b1.className = "funnel-random"; b1.id = "img-random";
+    b1.textContent = "🎲 Aleatório";
+    b1.addEventListener("click", function(){
+      var kit = imgPickKit();
+      $("img-assunto").value = kit[0];
+      if(!$("img-extra").value.trim()) $("img-extra").value = kit[1];
+      render();
+    });
+    var b2 = document.createElement("button");
+    b2.type = "button"; b2.className = "funnel-random-all"; b2.id = "img-random-all";
+    b2.style.cssText = "flex:1;margin:0;width:auto";
+    b2.textContent = "🎲 Gerar prompt aleatório (mesmo tema)";
+    b2.addEventListener("click", imgRandomAll);
+    row.appendChild(b1); row.appendChild(b2);
+    card.appendChild(row);
+  })();
   render();
 })();
 </script>
