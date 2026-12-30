@@ -466,7 +466,8 @@
       .mode-tabs{display:flex;gap:6px;padding:6px;margin:0 0 26px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
       .mode-tab{flex:1;height:46px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:15px;font-weight:800}
       .mode-tab[aria-pressed="true"]{background:var(--orange);color:var(--orange-ink)}
-      main.img-mode>*:not(.brand):not(.mode-tabs):not(#mode-image):not(footer){display:none !important}
+      main.img-mode>*:not(.brand):not(.app-tabs):not(.layout-grid):not(footer){display:none !important}
+      main.img-mode .video-only{display:none !important}
       #mode-image .img-card{padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--surface)}
       @media (max-width:640px){#mode-image .img-card{padding:18px;border-radius:20px}}
       #mode-image .vo-chips .chip{background:var(--surface-2)}
@@ -892,6 +893,59 @@
         .funnel-prompt-head h3{flex-basis:100%}
         .copy-all-btn{margin-left:auto}
       }
+    
+      /* ===== layout referência (2026-12-30): topo, abas Gerar/Histórico,
+         formulário | resultado, cards escuros, roxo de ação ===== */
+      body{background:#050505}
+      body::before{background:radial-gradient(900px 500px at 50% -10%,rgba(124,58,237,.20),transparent 60%),#050505;animation:none}
+      .wrap{max-width:1280px;padding:0 28px 56px}
+      @media (max-width:640px){.wrap{padding:0 16px 48px}}
+      .brand{display:flex;align-items:center;gap:12px;margin:0 -28px 8px;padding:16px 28px;border-bottom:1px solid #1f1f23}
+      @media (max-width:640px){.brand{margin:0 -16px 8px;padding:14px 16px}}
+      .brand-mark{width:40px;height:40px;border-radius:11px}
+      .brand-name{font-size:21px;color:#a78bfa}
+      .brand-name span{color:#a78bfa}
+      .brand-sub{font-size:12px}
+      .new-video-btn{margin-left:auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#f5f0ff;color:#2a0652;font-weight:800;font-size:14.5px}
+      .new-video-btn:hover{background:#fff}
+      .app-tabs{display:flex;justify-content:center;margin:18px auto 22px;max-width:460px;background:#1c2433;border-radius:12px;padding:4px}
+      .app-tab{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#9fb0c3;font-weight:700;font-size:15px}
+      .app-tab[aria-pressed="true"]{background:#0a0a0c;color:#fff}
+      .layout-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+      @media (max-width:900px){.layout-grid{grid-template-columns:minmax(0,1fr)}}
+      .col-card{background:#141416;border:1px solid #232327;border-radius:16px;padding:24px;min-width:0}
+      @media (max-width:640px){.col-card{padding:18px 16px}}
+      .col-result{position:sticky;top:16px}
+      @media (max-width:900px){.col-result{position:static}}
+      .col-title{margin:0 0 18px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+      .col-title .spark{color:#8b5cf6;margin-right:8px}
+      .mode-tabs{display:flex;background:#1c2433;border-radius:12px;padding:4px;margin:0 0 18px}
+      .mode-tab{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#9fb0c3;font-weight:700}
+      .mode-tab[aria-pressed="true"]{background:#0a0a0c;color:#fff}
+      .style-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:560px){.style-pair{grid-template-columns:1fr}}
+      .select-wrap select{background:#0d0d0f;border:1px solid #2a2a2e;border-radius:10px;min-height:48px}
+      .funnel-input,.img-input,.tema-input,.search-input,#friend-name{background:#0d0d0f !important;border:1px solid #2a2a2e !important;border-radius:10px !important;min-height:48px;padding:0 14px !important}
+      .chip{min-height:44px}
+      .generate-big{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:12px;background:linear-gradient(180deg,#8b5cf6,#7c3aed);color:#fff;font-size:16.5px;font-weight:800;box-shadow:0 8px 24px rgba(124,58,237,.35)}
+      .generate-big:hover{background:linear-gradient(180deg,#9668f7,#8348f0)}
+      .result-empty{text-align:center;padding:64px 20px 72px;color:var(--muted)}
+      .result-empty img{width:84px;height:84px;border-radius:20px;opacity:.9}
+      .result-empty h3{margin:20px 0 8px;font-size:17px;color:var(--text);font-weight:700}
+      .result-empty p{margin:0;font-size:14px;line-height:1.55}
+      .history-card{background:#141416;border:1px solid #232327;border-radius:16px;padding:24px;max-width:860px;margin:0 auto}
+      .history-head{display:flex;align-items:center;gap:12px}
+      .history-head h2{margin:0;font-size:21px;font-weight:800;flex:1}
+      .history-clear{min-height:44px;padding:0 16px;border:1px solid #2a2a2e;border-radius:10px;background:transparent;color:var(--muted);font-weight:700}
+      .history-item{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid #26262b;border-radius:12px;background:#0d0d0f;color:var(--text);min-height:44px}
+      .history-item b{display:block;font-size:14.5px}
+      .history-item span{display:block;margin-top:3px;font-size:12.5px;color:var(--faint)}
+      .history-item p{margin:7px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .history-detail{margin-top:16px;padding:18px;border:1px solid #2a2a2e;border-radius:12px;background:#0d0d0f}
+      .history-detail pre{white-space:pre-wrap;overflow-wrap:break-word;font:inherit;font-size:14px;line-height:1.6;margin:0 0 14px}
+      .history-empty{text-align:center;padding:48px 16px;color:var(--muted)}
+      .styles,.favs{margin-top:28px}
+
     </style>
   </head>
   <body>
@@ -1061,7 +1115,15 @@
             <button class="chip" type="button" data-val="24s · 3 clipes" aria-pressed="false">24s · 3 clipes</button>
             <button class="chip" type="button" data-val="32s · 4 clipes" aria-pressed="false">32s · 4 clipes</button>
           </div></div>
-          <div class="vo-group"><span>Tom</span><div class="vo-chips" data-opt="tom">
+          <div class="vo-group"><span>Iluminação</span><div class="vo-chips" data-opt="iluminacao">
+<button class="chip" type="button" data-val="Automática" aria-pressed="true">Automática</button>
+<button class="chip" type="button" data-val="Natural" aria-pressed="false">Natural</button>
+<button class="chip" type="button" data-val="Estúdio" aria-pressed="false">Estúdio</button>
+<button class="chip" type="button" data-val="Neon" aria-pressed="false">Neon</button>
+<button class="chip" type="button" data-val="Hora dourada" aria-pressed="false">Hora dourada</button>
+<button class="chip" type="button" data-val="Noturna" aria-pressed="false">Noturna</button>
+</div></div>
+<div class="vo-group"><span>Tom</span><div class="vo-chips" data-opt="tom">
             <button class="chip" type="button" data-val="Natural" aria-pressed="true">Natural</button>
             <button class="chip" type="button" data-val="Engraçado" aria-pressed="false">Engraçado</button>
             <button class="chip" type="button" data-val="Direto pra vender" aria-pressed="false">Direto pra vender</button>
@@ -1216,7 +1278,15 @@
           <div class="vo-group"><span>Formato / proporção</span><div class="vo-chips" id="img-ratio"></div></div>
           <div class="vo-group" id="img-enq-wrap"><span>Enquadramento</span><div class="vo-chips" id="img-enq"></div></div>
           <div class="vo-group" id="img-ang-wrap"><span>Ângulo de câmera</span><div class="vo-chips" id="img-ang"></div></div>
-          <div class="vo-group"><span>Texto na imagem</span><div class="vo-chips" id="img-texto">
+          <div class="vo-group"><span>Iluminação</span><div class="vo-chips" id="img-luz">
+<button class="chip" type="button" data-val="Automática" aria-pressed="true">Automática</button>
+<button class="chip" type="button" data-val="Natural" aria-pressed="false">Natural</button>
+<button class="chip" type="button" data-val="Estúdio" aria-pressed="false">Estúdio</button>
+<button class="chip" type="button" data-val="Neon" aria-pressed="false">Neon</button>
+<button class="chip" type="button" data-val="Hora dourada" aria-pressed="false">Hora dourada</button>
+<button class="chip" type="button" data-val="Noturna" aria-pressed="false">Noturna</button>
+</div></div>
+<div class="vo-group"><span>Texto na imagem</span><div class="vo-chips" id="img-texto">
             <button class="chip" type="button" data-val="sem" aria-pressed="true">Sem texto (recomendado)</button>
             <button class="chip" type="button" data-val="com" aria-pressed="false">Com texto</button>
           </div></div>
@@ -1676,7 +1746,17 @@
       }
 
       /* opções universais do vídeo (funil completo): texto, formato, duração, tom */
-      var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "Sem limite · automático", tom: "Natural" };
+      var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "Sem limite · automático", tom: "Natural", iluminacao: "Automática" };
+      /* iluminação (2026-12-30, layout referência): especificação do funil,
+         entra na linha de câmera/cena de todos os blocos e destinos */
+      var ILUMINACAO = {
+        "Natural": { frase: "iluminação natural suave, luz do dia realista", curta: "luz natural" },
+        "Estúdio": { frase: "iluminação de estúdio profissional, luz difusa e uniforme, sem sombras duras", curta: "luz de estúdio" },
+        "Neon": { frase: "iluminação neon roxa e rosa, brilho colorido no ambiente, clima noturno", curta: "luz neon roxa" },
+        "Hora dourada": { frase: "iluminação de hora dourada, luz quente e dourada do fim de tarde", curta: "hora dourada" },
+        "Noturna": { frase: "iluminação noturna, ambiente escuro com luz prática suave no personagem", curta: "luz noturna" }
+      };
+      function iluminacaoAtual() { return ILUMINACAO[videoOpts.iluminacao] || null; }
       function applyOpt(key, val) {
         if (!key || !val || key === "tipoProduto") return; /* tipo fica na resposta do funil, por estilo */
         if (key === "texto") videoOpts.texto = /^com/i.test(val) ? "com" : "sem";
@@ -2968,7 +3048,9 @@
         { key: "duracao", label: "Duração do vídeo?", ph: "Sem limite: o tempo se adapta ao roteiro e você só gera — cada bloco é um clipe de até 8s no Flow",
           chips: ["Sem limite · automático", "8s · 1 clipe", "16s · 2 clipes", "24s · 3 clipes", "32s · 4 clipes"], def: "Sem limite · automático" },
         { key: "tom", label: "Qual tom do vídeo?", ph: "O clima da fala e da cena",
-          chips: ["Natural", "Engraçado", "Direto pra vender", "Emocional", "Tenso", "Calmo"], def: "Natural" }
+          chips: ["Natural", "Engraçado", "Direto pra vender", "Emocional", "Tenso", "Calmo"], def: "Natural" },
+        { key: "iluminacao", label: "Qual iluminação da cena?", ph: "Automática deixa o estilo decidir; escolhendo, vale pra todos os clipes",
+          chips: ["Automática", "Natural", "Estúdio", "Neon", "Hora dourada", "Noturna"], def: "Automática" }
       ];
       /* tipo de produto (2026-12-30): muda cena e fala — infoproduto mostra
          a tela/material, físico mostra o uso real, serviço o atendimento,
@@ -3734,6 +3816,8 @@
         var partes = [];
         if (ch.enq !== "auto") partes.push(CAM_ENQ[ch.enq].curta);
         if (ch.ang !== "auto") partes.push(CAM_ANG[ch.ang].curta);
+        var luz = iluminacaoAtual();
+        if (luz) partes.push(luz.curta);
         return partes.join(", ");
       }
       /* tira enquadramento/ângulo herdado que contradiz a escolha do funil */
@@ -4108,6 +4192,8 @@
         }
         var visual = trimWords(cleanDirection(s.v).split(". ")[0].replace(/\.$/, ""), 18);
         var camera = cameraLine(s, trimWords(cleanDirection(s.cam).split(";")[0].replace(/\.$/, ""), 14));
+        var luzSel = iluminacaoAtual();
+        if (luzSel) camera += ", " + luzSel.frase;
         var continuo = !/corte/i.test(s.cam.replace(/sem cortes[^.;]*/gi, ""));
         var narCurto = trimWords(cleanDirection(s.nar).split(";")[0].replace(/\.$/, ""), 7).toLowerCase();
         var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, rawAnswers, clipes, st) : null;
@@ -4125,6 +4211,11 @@
         }
         visual = sanitizeCameraText(visual, s);
         cena = sanitizeCameraText(cena, s);
+        if (luzSel && videoOpts.iluminacao !== "Natural") {
+          cena = cena.replace(/,?\s*luz natural[^,]*/gi, "").replace(/\s{2,}/g, " ").trim();
+          if (/Neon|Noturna/.test(videoOpts.iluminacao)) cena = cena.replace(/\s*bem iluminad[ao]/gi, "");
+          visual = visual.replace(/,?\s*luz natural[^,]*/gi, "").replace(/\s{2,}/g, " ").trim();
+        }
         pessoa = sanitizeCameraText(pessoa, s);
         acoes = acoes.map(function (a) { return sanitizeCameraText(a, s); });
         var blocks = [];
@@ -4602,8 +4693,8 @@
         styleState.personagem = { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" };
         styleState.camera = { enq: "auto", ang: "auto" };
         videoOpts.texto = "sem"; videoOpts.formato = "9:16 vertical";
-        videoOpts.duracao = "Sem limite · automático"; videoOpts.tom = "Natural";
-        ["texto", "formato", "duracao", "tom"].forEach(function (k) { applyOpt(k, videoOpts[k]); });
+        videoOpts.duracao = "Sem limite · automático"; videoOpts.tom = "Natural"; videoOpts.iluminacao = "Automática";
+        ["texto", "formato", "duracao", "tom", "iluminacao"].forEach(function (k) { applyOpt(k, videoOpts[k]); });
         ["style-search", "friend-name", "humor-tema", "img-assunto", "img-extra", "img-texto-val"].forEach(function (id) {
           var el = $(id);
           if (el) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -4824,7 +4915,9 @@
     if (camCh.enq !== "auto") camPartes.push("enquadramento em " + IMG_ENQ[camCh.enq].frase);
     if (camCh.ang !== "auto") camPartes.push(IMG_ANG[camCh.ang].frase);
     if (camPartes.length) linhas.push("Câmera: " + camPartes.join(", ") + ".");
-    linhas.push("Clima e detalhes da cena: " + (extra || "luz bonita, cores vivas e composição limpa") + ".");
+    linhas.push("Clima e detalhes da cena: " + (extra || "cores vivas e composição limpa") + ".");
+    var LUZ_IMG = {"Natural":"iluminação natural suave, luz do dia realista","Estúdio":"iluminação de estúdio profissional, luz difusa e uniforme","Neon":"iluminação neon roxa e rosa, brilho colorido, clima noturno","Hora dourada":"iluminação de hora dourada, luz quente do fim de tarde","Noturna":"iluminação noturna, ambiente escuro com luz suave no assunto"};
+    if (LUZ_IMG[window.__labLuz]) linhas.push("Iluminação: " + LUZ_IMG[window.__labLuz] + ".");
     linhas.push("Estilo visual " + state.visual.toLowerCase() + ", formato " + state.ratio + ", alta resolução, imagem nítida.");
     if (state.texto === "com") {
       var t = $("img-texto-val").value.trim();
@@ -4871,6 +4964,8 @@
         "Create an image: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".",
         b + ".",
         "Details: " + d + ".",
+        (function(){ var LUZ_EN = {"Natural":"soft natural daylight","Estúdio":"professional studio lighting, soft even light","Neon":"purple and pink neon lighting, night mood","Hora dourada":"golden hour warm light","Noturna":"night lighting, dark scene with soft practical light"};
+          return LUZ_EN[window.__labLuz] ? "Lighting: " + LUZ_EN[window.__labLuz] + "." : null; })(),
         (function(){ var c2 = imgCamChoice(), pp = [];
           if (c2.enq !== "auto") pp.push("framing: " + IMG_ENQ[c2.enq].en);
           if (c2.ang !== "auto") pp.push(IMG_ANG[c2.ang].en);
@@ -5137,5 +5232,195 @@
   }
 })();
 </script>
+
+<script>
+/* ===== layout referência (2026-12-30): abas Gerar/Histórico, duas colunas
+   formulário|resultado, histórico local, botão gerar. Só reorganiza o DOM
+   existente (ids e listeners preservados) e adiciona histórico/iluminação imagem. */
+(function(){
+  "use strict";
+  function $(id){return document.getElementById(id);}
+  var main=document.querySelector("main.wrap");
+  if(!main || $("layout-grid")) return;
+  var brand=main.querySelector(".brand");
+
+  /* abas Gerar | Histórico */
+  var tabs=document.createElement("div"); tabs.className="app-tabs"; tabs.setAttribute("role","group");
+  tabs.setAttribute("aria-label","Gerar ou histórico");
+  tabs.innerHTML='<button class="app-tab" id="app-tab-gerar" type="button" aria-pressed="true">Gerar</button>'+
+                 '<button class="app-tab" id="app-tab-historico" type="button" aria-pressed="false">Histórico</button>';
+  brand.after(tabs);
+
+  /* grade de duas colunas */
+  var grid=document.createElement("div"); grid.className="layout-grid"; grid.id="layout-grid";
+  var left=document.createElement("section"); left.className="col-card col-form"; left.setAttribute("aria-label","Criar prompt");
+  var right=document.createElement("section"); right.className="col-card col-result"; right.id="col-result";
+  right.setAttribute("aria-label","Prompt gerado");
+  left.innerHTML='<h2 class="col-title"><span class="spark">✦</span>Criar prompt</h2>';
+  right.innerHTML='<h2 class="col-title">Prompt gerado</h2>';
+  grid.appendChild(left); grid.appendChild(right);
+  tabs.after(grid);
+
+  function move(el,to){ if(el) to.appendChild(el); }
+  /* coluna esquerda: formulário */
+  ["tab-video"].forEach(function(){}); /* mode-tabs inteiro abaixo */
+  move(main.querySelector(".mode-tabs"),left);
+  var pair=main.querySelector(".style-pair"); if(pair) pair.classList.add("video-only"); move(pair,left);
+  ["quick-picks","selected-info","mode-empty","mode-humor","mode-funnel"].forEach(function(id){
+    var el=$(id); if(el){ el.classList.add("video-only"); move(el,left); }
+  });
+  move($("mode-image"),left);
+  /* resultado do humor sai da seção do funil pra coluna direita */
+  var humorResult=document.querySelector("#mode-humor .result");
+  var wrapHumor=document.createElement("div"); wrapHumor.id="result-humor"; wrapHumor.hidden=true;
+  if(humorResult) wrapHumor.appendChild(humorResult);
+  right.appendChild(wrapHumor);
+  /* resultado do funil */
+  var funnelPrompt=$("funnel-prompt"); if(funnelPrompt){ funnelPrompt.hidden=true; right.appendChild(funnelPrompt); }
+  /* resultado da imagem: tudo do mode-image depois do img-card */
+  var wrapImg=document.createElement("div"); wrapImg.id="result-image"; wrapImg.hidden=true;
+  var imgSection=$("mode-image");
+  if(imgSection){
+    Array.prototype.slice.call(imgSection.children).forEach(function(ch){
+      if(ch.classList.contains("mode-head")||ch.classList.contains("mode-sub")||ch.classList.contains("img-card")) return;
+      wrapImg.appendChild(ch);
+    });
+  }
+  right.appendChild(wrapImg);
+  /* estado vazio do resultado */
+  var empty=document.createElement("div"); empty.className="result-empty"; empty.id="result-empty";
+  var mark=brand.querySelector(".brand-mark");
+  empty.innerHTML=(mark?'<img alt="" src="'+mark.getAttribute("src")+'">':"")+
+    "<h3>Teu prompt vai aparecer aqui</h3><p>Escolhe o estilo, responde o funil e toca em Gerar prompt.</p>";
+  right.insertBefore(empty,right.children[1]||null);
+  /* catálogo e favoritas: largura total abaixo da grade */
+  ["favs-section","styles-section"].forEach(function(id){
+    var el=$(id); if(el){ el.classList.add("video-only"); grid.after(el); }
+  });
+  var footer=main.querySelector("footer"); if(footer) main.appendChild(footer);
+
+  /* botão grande de gerar */
+  var gen=document.createElement("button"); gen.type="button"; gen.className="generate-big"; gen.id="generate-big";
+  gen.textContent="✦ Gerar prompt";
+  left.appendChild(gen);
+
+  /* ---------- histórico local ---------- */
+  var HKEY="labprompt-history-v1";
+  function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY)||"[]"); }catch(e){ return []; } }
+  function saveHist(list){ try{ localStorage.setItem(HKEY,JSON.stringify(list.slice(0,50))); }catch(e){} }
+  var hist=document.createElement("section"); hist.className="history-card"; hist.id="history-section"; hist.hidden=true;
+  hist.innerHTML='<div class="history-head"><h2>Histórico</h2>'+
+    '<button class="history-clear" id="history-clear" type="button">Limpar histórico</button></div>'+
+    '<div id="history-list"></div><div id="history-detail"></div>';
+  grid.after(hist);
+  function fmtDate(ts){
+    try{ return new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+    catch(e){ return ""; }
+  }
+  function renderHist(){
+    var list=loadHist(), box=$("history-list"), det=$("history-detail");
+    box.innerHTML=""; det.innerHTML="";
+    if(!list.length){
+      box.innerHTML='<div class="history-empty"><p>Nenhum prompt ainda.<br>Gera um prompt e ele fica salvo aqui no aparelho.</p></div>';
+      return;
+    }
+    list.forEach(function(item){
+      var b=document.createElement("button"); b.type="button"; b.className="history-item";
+      var title=document.createElement("b"); title.textContent=item.style||"Prompt";
+      var meta=document.createElement("span"); meta.textContent=fmtDate(item.ts);
+      var prev=document.createElement("p"); prev.textContent=(item.text||"").slice(0,180);
+      b.appendChild(title); b.appendChild(meta); b.appendChild(prev);
+      b.addEventListener("click",function(){
+        det.innerHTML="";
+        var card=document.createElement("div"); card.className="history-detail";
+        var pre=document.createElement("pre"); pre.textContent=item.text||"";
+        var cp=document.createElement("button"); cp.type="button"; cp.className="generate-big";
+        cp.style.marginTop="0"; cp.textContent="Copiar este prompt";
+        cp.addEventListener("click",function(){
+          if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(item.text||"");
+          cp.textContent="✓ Copiado!";
+          setTimeout(function(){ cp.textContent="Copiar este prompt"; },1600);
+        });
+        card.appendChild(pre); card.appendChild(cp); det.appendChild(card);
+        card.scrollIntoView({behavior:"smooth",block:"nearest"});
+      });
+      box.appendChild(b);
+    });
+  }
+  $("history-clear").addEventListener("click",function(){ saveHist([]); renderHist(); });
+  function currentPrompt(){
+    var img=!$("mode-image").hidden;
+    if(img) return {style:"Imagem", text:($("img-prompt-text")||{}).textContent||""};
+    var sel=$("top-style-select");
+    var label=sel&&sel.selectedOptions&&sel.selectedOptions[0]?sel.selectedOptions[0].textContent:"Vídeo";
+    var ft=($("funnel-prompt-text")||{}).textContent||"";
+    if(ft.trim()) return {style:label, text:ft};
+    return {style:label, text:($("prompt-text")||{}).textContent||""};
+  }
+  function pushHist(){
+    var cur=currentPrompt();
+    if(!cur.text.trim()) return false;
+    var list=loadHist();
+    if(list[0]&&list[0].text===cur.text&&list[0].style===cur.style) return true;
+    list.unshift({ts:Date.now(),style:cur.style,text:cur.text});
+    saveHist(list); renderHist();
+    return true;
+  }
+  gen.addEventListener("click",function(){
+    var ok=pushHist();
+    syncVisibility();
+    right.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    if(!ok){
+      var t=$("toast");
+      if(t){ t.textContent="Escolhe um estilo primeiro pra gerar o prompt."; t.classList.add("show");
+        setTimeout(function(){t.classList.remove("show");},2400); }
+    }
+  });
+
+  /* abas */
+  function setTab(histOn){
+    $("app-tab-gerar").setAttribute("aria-pressed",histOn?"false":"true");
+    $("app-tab-historico").setAttribute("aria-pressed",histOn?"true":"false");
+    grid.hidden=histOn; hist.hidden=!histOn;
+    ["favs-section","styles-section"].forEach(function(id){ var el=$(id); if(el) el.style.display=histOn?"none":""; });
+    if(histOn) renderHist();
+    window.scrollTo({top:0});
+  }
+  $("app-tab-gerar").addEventListener("click",function(){ setTab(false); });
+  $("app-tab-historico").addEventListener("click",function(){ setTab(true); });
+
+  /* iluminação da imagem */
+  window.__labLuz="Automática";
+  var luzBox=$("img-luz");
+  if(luzBox) luzBox.addEventListener("click",function(ev){
+    var b=ev.target.closest&&ev.target.closest(".chip"); if(!b) return;
+    window.__labLuz=b.getAttribute("data-val");
+    Array.prototype.forEach.call(luzBox.children,function(c){
+      c.setAttribute("aria-pressed",c===b?"true":"false");
+    });
+    var inp=$("img-assunto");
+    if(inp) inp.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+
+  /* visibilidade do resultado + estado vazio */
+  function syncVisibility(){
+    var imgOn=!$("mode-image").hidden;
+    var humorOn=!imgOn&&!$("mode-humor").hidden;
+    var funnelOn=!imgOn&&!$("mode-funnel").hidden;
+    wrapHumor.hidden=!humorOn;
+    if(funnelPrompt) funnelPrompt.hidden=!funnelOn;
+    wrapImg.hidden=!imgOn;
+    empty.hidden=humorOn||funnelOn||imgOn;
+  }
+  var mo=new MutationObserver(syncVisibility);
+  ["mode-humor","mode-funnel","mode-image"].forEach(function(id){
+    var el=$(id); if(el) mo.observe(el,{attributes:true,attributeFilter:["hidden"]});
+  });
+  document.addEventListener("click",function(){ setTimeout(syncVisibility,0); });
+  document.addEventListener("change",function(){ setTimeout(syncVisibility,0); });
+  syncVisibility(); renderHist();
+})();
+</script>
+
 </body>
 </html>
