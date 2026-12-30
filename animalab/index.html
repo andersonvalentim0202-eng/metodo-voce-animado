@@ -951,6 +951,30 @@
       .history-empty{text-align:center;padding:48px 16px;color:var(--muted)}
       .styles,.favs{margin-top:28px}
 
+
+      /* ===== aba Vendas: grade de nichos (2026-12-30) ===== */
+      main.sales-mode #styles-section,main.sales-mode #favs-section{display:none !important}
+      .sales-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+      .sales-head h2 span{color:#a78bfa}
+      .sales-sub{margin:7px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted)}
+      .sales-search{width:100%;margin:16px 0 4px}
+      .sales-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+      @media (max-width:560px){.sales-grid{grid-template-columns:1fr}}
+      .niche-card{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:64px;
+        padding:14px;border:1px solid #26262b;border-radius:14px;background:#0d0d0f;color:var(--text)}
+      .niche-card:hover{border-color:#7c3aed}
+      .niche-card[aria-pressed="true"]{border-color:#8b5cf6;background:rgba(124,58,237,.14)}
+      .niche-emoji{font-size:24px;line-height:1.1;flex:none}
+      .niche-name{display:block;font-size:15px;font-weight:800;line-height:1.3}
+      .niche-desc{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+      .sales-empty{margin-top:16px;color:var(--muted);font-size:14px}
+      .niche-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;
+        padding:12px 14px;border:1px solid rgba(139,92,246,.45);border-radius:14px;background:rgba(124,58,237,.12)}
+      .niche-bar b{font-size:15px}
+      .niche-bar .niche-change{margin-left:auto;min-height:44px;padding:0 14px;border:1px solid #3b2a63;
+        border-radius:10px;background:transparent;color:#c4b5fd;font-weight:700}
+      .niche-styles{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+      .niche-styles .chip{min-height:44px}
     </style>
   </head>
   <body>
@@ -960,15 +984,16 @@
              alt="Logo do Lab Prompt: frasco de laboratório laranja com play branco dentro" />
         <div>
           <h1 class="brand-name">Lab <span>Prompt</span></h1>
-          <p class="brand-sub">50 estilos de vídeo + imagem</p>
+          <p class="brand-sub">50 estilos de vídeo + imagem + nichos de venda</p>
         </div>
         <span class="brand-badge" aria-hidden="true">PRO</span>
         <button class="new-video-btn" id="new-video" type="button">+ Novo vídeo</button>
       </header>
 
-      <div class="mode-tabs" role="group" aria-label="Vídeo ou imagem">
+      <div class="mode-tabs" role="group" aria-label="Vídeo, imagem ou vendas">
         <button class="mode-tab" id="tab-video" type="button" aria-pressed="true">🎬 Vídeo</button>
         <button class="mode-tab" id="tab-image" type="button" aria-pressed="false">🖼️ Imagem</button>
+        <button class="mode-tab" id="tab-sales" type="button" aria-pressed="false">🛒 Vendas</button>
       </div>
 
 
@@ -1264,6 +1289,19 @@
         </p>
       </section>
 
+
+
+      <!-- aba Vendas: nichos de venda (2026-12-30) -->
+      <section class="mode" id="mode-sales" aria-label="Nichos de venda" hidden>
+        <div class="sales-head">
+          <h2>Vender o quê? <span>Escolhe teu nicho</span></h2>
+          <p class="sales-sub">Toca no teu nicho que o funil de venda já abre orientado pra ele — produto, dor, prova e chamada daquele mercado. Serve pra infoproduto, produto físico, serviço, app ou site.</p>
+        </div>
+        <input class="search-input sales-search" id="sales-search" type="search"
+               placeholder="Buscar nicho… (ex.: receita, cabelo, concurso)" aria-label="Buscar nicho de venda" autocomplete="off" />
+        <div class="sales-grid" id="sales-grid"></div>
+        <p class="sales-empty" id="sales-empty" hidden>Nenhum nicho bate com essa busca. Limpa o filtro ou usa “Infoproduto em geral” / “Loja e produto físico”.</p>
+      </section>
 
       <!-- modo imagem: prompt pra gerador de imagem (Flow/Imagen, ChatGPT etc.) -->
       <section class="mode" id="mode-image" aria-label="Prompt de imagem" hidden>
@@ -3278,7 +3316,172 @@
           return (q[1] || "").replace(/^Ex\.:\s*/i, "").replace(/[“”"]/g, "").trim();
         });
       }
+      /* ===== aba Vendas: nichos de venda (2026-12-30) =====
+         Ordem: nichos mais fortes primeiro (pesquisa dez/2026: ofertas
+         anunciando no Brasil + categorias Hotmart/Kiwify + TikTok Shop),
+         depois os demais universos. Cada nicho tem kits coerentes
+         [produto, dor, prova, CTA]; o tipo de produto é do nicho. */
+      var SALES_NICHES = [
+        { id:"profissoes", nome:"Profissões e ofícios", emoji:"🔧", desc:"Curso ou serviço técnico: eletricista, manicure, barbeiro…", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso de eletricista residencial pra iniciantes","quer uma profissão mas não sabe por onde começar","quadro de disjuntores montado e testado na bancada","Saiba mais"],
+          ["curso de manicure profissional com certificado","faz unha em casa e ninguém valoriza o trabalho","agenda da semana cheia mostrada no celular","Comenta EU QUERO"],
+          ["curso de barbeiro do zero","corta cabelo dos amigos de graça e quer viver disso","antes e depois de um degradê feito na barbearia","Saiba mais"]]},
+        { id:"saude", nome:"Saúde e bem-estar", emoji:"🌿", desc:"Sono, energia, rotina saudável — sem promessa de cura", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["guia de rotina do sono pra dormir melhor","deita cansado e o sono não vem de jeito nenhum","celular mostrando a rotina da noite passo a passo","Saiba mais"],
+          ["programa de alongamento pra quem trabalha sentado","costas e pescoço travados no fim do expediente","alongamento de 5 minutos feito na cadeira do escritório","Comenta EU QUERO"],
+          ["guia de hábitos saudáveis pra iniciantes","quer cuidar da saúde mas não sabe o primeiro passo","checklist da semana preenchido na geladeira","Saiba mais"]]},
+        { id:"beleza", nome:"Beleza e skincare", emoji:"💄", desc:"Sérum, creme, rotina de pele e estética", tipo:"Produto físico", ctx:"Banheiro / skincare", kits:[
+          ["sérum facial pra manchas","mancha no rosto que não sai com nada","antes e depois no espelho do banheiro, mesma luz","Link na bio"],
+          ["kit de skincare de 4 passos","compra produto caro e a pele continua igual","rotina completa feita no espelho, passo a passo","Link na bio"],
+          ["máscara facial de colágeno","pele cansada e sem brilho no fim do dia","máscara aplicada e retirada mostrando a pele de perto","Comenta EU QUERO"]]},
+        { id:"fitness", nome:"Fitness e treino", emoji:"🏋️", desc:"Treino em casa, academia e performance", tipo:"Infoproduto", ctx:"Academia", kits:[
+          ["programa de treino em casa sem equipamento","quer treinar mas a academia fica longe e cara","treino do dia feito na sala, só com o peso do corpo","Saiba mais"],
+          ["planilha de treino de musculação pra iniciantes","chega na academia sem saber o que fazer","treino da semana aberto no celular entre os aparelhos","Comenta EU QUERO"],
+          ["desafio de 21 dias de treino em casa","começa toda segunda e desiste na quarta","calendário do desafio com os dias marcados","Saiba mais"]]},
+        { id:"emagrecimento", nome:"Emagrecimento e dieta", emoji:"⚖️", desc:"Dieta e rotina — sem promessa de resultado", tipo:"Infoproduto", ctx:"Cozinha", kits:[
+          ["programa de reeducação alimentar pra iniciantes","treina, treina, treina e não emagrece","prato montado da semana e a rotina no celular","Saiba mais"],
+          ["cardápio de dieta simples pra semana toda","faz dieta há muito tempo e não vê resultado","geladeira organizada com as refeições da semana","Comenta EU QUERO"],
+          ["guia de marmita fit pra emagrecer sem passar fome","come qualquer coisa no almoço por falta de tempo","marmitas prontas etiquetadas na geladeira","Saiba mais"]]},
+        { id:"receita-fit", nome:"Comida e receita fit", emoji:"🥗", desc:"Receitas fit pra vender conteúdo ou infoproduto", tipo:"Infoproduto", ctx:"Cozinha", kits:[
+          ["receitas fit rápidas pra semana toda","quer comer bem mas só sabe fazer frango sem graça","frango cremoso fit saindo da frigideira, textura de perto","Saiba mais"],
+          ["ebook de receitas fit com 5 ingredientes","dieta sem graça que ninguém aguenta seguir","bolo fit de caneca pronto em minutos na bancada","Comenta EU QUERO"],
+          ["cardápio fit de marmitas pra congelar","sem tempo de cozinhar e comendo qualquer coisa","marmitas fit prontas e etiquetadas na geladeira","Saiba mais"]]},
+        { id:"receita-barata", nome:"Receita barata e marmita", emoji:"🍱", desc:"Comida boa gastando pouco, marmita pra vender", tipo:"Infoproduto", ctx:"Cozinha", kits:[
+          ["receitas baratas pra família toda","mercado caro e o dinheiro não rende no mês","panela cheia rendendo várias porções na bancada","Saiba mais"],
+          ["curso de marmita pra vender no bairro","quer uma renda com comida mas não sabe precificar","marmitas prontas enfileiradas com etiqueta e preço","Comenta EU QUERO"],
+          ["cardápio econômico de 30 dias","todo dia a mesma dúvida do que cozinhar","cardápio da semana pregado na geladeira","Saiba mais"]]},
+        { id:"confeitaria", nome:"Confeitaria", emoji:"🧁", desc:"Bolo, doce pra vender e encomenda", tipo:"Infoproduto", ctx:"Cozinha", kits:[
+          ["curso de confeitaria pra vender bolo no pote","quer vender bolo mas não sabe por onde começar","bolos no pote prontos enfileirados, um aberto mostrando as camadas","Saiba mais"],
+          ["receitas de bolo caseiro que sempre dão certo","bolo sola, racha ou fica cru no meio","bolo fofinho cortado mostrando a massa de perto","Comenta EU QUERO"],
+          ["curso de doces finos pra festa","quer pegar encomenda mas tem medo de errar o ponto","doces finos prontos na bandeja, um partido ao meio","Saiba mais"]]},
+        { id:"financas", nome:"Finanças e renda extra", emoji:"💰", desc:"Organizar dinheiro e renda — sem promessa de ganho", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["planilha de controle de gastos da casa","salário acaba antes do mês e ninguém sabe pra onde foi","planilha preenchida no notebook com as contas organizadas","Saiba mais"],
+          ["guia de renda extra com o celular","quer uma renda a mais mas não sabe o que vender","celular mostrando as opções organizadas passo a passo","Comenta EU QUERO"],
+          ["curso de finanças pra autônomo e MEI","mistura o dinheiro da empresa com o de casa","caixa do mês organizado na tela do notebook","Saiba mais"]]},
+        { id:"negocios", nome:"Negócios e vendas", emoji:"📈", desc:"Vender mais, loja, WhatsApp e atendimento", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["roteiros de WhatsApp pra vender todo dia","cliente pergunta o preço e some sem responder","conversa de WhatsApp fechando a venda na tela","Saiba mais"],
+          ["curso de vendas pra loja pequena","loja vazia e o estoque parado na prateleira","vitrine reorganizada e cliente entrando na loja","Comenta EU QUERO"],
+          ["guia de precificação pra quem vende produto","vende bastante e no fim do mês não sobra nada","planilha de preço preenchida com a margem certa","Saiba mais"]]},
+        { id:"marketing-ia", nome:"Marketing digital e IA", emoji:"🤖", desc:"Conteúdo, anúncio e inteligência artificial", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["pack de prompts pra criar criativos de anúncio","anúncio feio que ninguém clica","criativo pronto tocando na tela do celular","Saiba mais"],
+          ["curso de conteúdo com IA pra iniciantes","quer postar todo dia mas trava na ideia","calendário de conteúdo do mês pronto no celular","Comenta EU QUERO"],
+          ["guia de tráfego pago pra negócio local","impulsiona post e o dinheiro some sem cliente","campanha organizada no notebook, passo a passo","Saiba mais"]]},
+        { id:"educacao-concurso", nome:"Educação e concursos", emoji:"📚", desc:"Concurso, vestibular e plano de estudos", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["plano de estudos pra concurso em 90 dias","estuda todo dia e sente que não sai do lugar","cronograma da semana cumprido na mesa de estudos","Saiba mais"],
+          ["apostila de questões comentadas","erra sempre as mesmas questões na prova","questão resolvida passo a passo no caderno","Comenta EU QUERO"],
+          ["curso de redação pro ENEM","trava na introdução e perde ponto bobo","redação corrigida com a nota aparecendo na tela","Saiba mais"]]},
+        { id:"material-didatico", nome:"Material didático e educação infantil", emoji:"✏️", desc:"Atividades pra imprimir, volta às aulas", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["material didático de atividades pra imprimir","ficar sem material didático pra escola, no começo do ano na volta às aulas","páginas do material prontas pra imprimir na mesa","Saiba mais"],
+          ["pack de atividades de alfabetização","criança sem interesse por letra e número","criança fazendo a atividade impressa na mesa","Comenta EU QUERO"],
+          ["planner de aulas pra professora","domingo inteiro planejando a semana da turma","planner da semana pronto e organizado no celular","Saiba mais"]]},
+        { id:"ingles", nome:"Inglês e idiomas", emoji:"🗣️", desc:"Conversação e fluência sem travar", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso de inglês pra conversação","entende inglês mas trava na hora de falar","celular mostrando a aula e ele repetindo a frase sem travar","Saiba mais"],
+          ["método de inglês com frases do dia a dia","anos de curso e não monta uma frase sozinho","conversa simples em inglês acontecendo na prática","Comenta EU QUERO"],
+          ["curso de espanhol pra viagem","viaja e não consegue pedir nem um café","pedindo comida em espanhol sem gaguejar","Saiba mais"]]},
+        { id:"tecnologia", nome:"Tecnologia e programação", emoji:"💻", desc:"Programação, dados e automação com IA", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso de programação pra iniciantes","quer entrar na área mas não sabe a primeira linguagem","primeiro programa rodando na tela do notebook","Saiba mais"],
+          ["curso de automação com IA pra negócio","perde horas em tarefa repetitiva todo dia","automação trabalhando sozinha na tela","Comenta EU QUERO"],
+          ["curso de Excel e planilhas pro trabalho","trava em fórmula simples na frente do chefe","planilha organizada com os gráficos prontos","Saiba mais"]]},
+        { id:"desenvolvimento", nome:"Desenvolvimento pessoal", emoji:"🎯", desc:"Produtividade, hábito e foco", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["método de produtividade pra quem procrastina","dia inteiro ocupado e nada importante feito","agenda do dia cumprida e riscada no caderno","Saiba mais"],
+          ["planner de hábitos de 90 dias","começa hábito novo e abandona na segunda semana","calendário de hábitos com os dias marcados","Comenta EU QUERO"],
+          ["curso de oratória pra falar em público","trava e sua frio quando precisa apresentar","apresentação feita pra câmera sem travar","Saiba mais"]]},
+        { id:"carreira", nome:"Carreira e emprego", emoji:"💼", desc:"Currículo, entrevista e mudança de área", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["roteiro de respostas pra entrevista de emprego","trava na pergunta me fala de você","simulação de entrevista respondida com confiança","Saiba mais"],
+          ["modelo de currículo que passa na triagem","manda currículo pra todo lado e ninguém chama","currículo antes e depois lado a lado na tela","Comenta EU QUERO"],
+          ["guia pra mudar de área depois dos 30","quer mudar de profissão mas tem medo de começar do zero","plano de transição organizado mês a mês","Saiba mais"]]},
+        { id:"casa-utilidades", nome:"Casa, cozinha e utilidades", emoji:"🏠", desc:"Achadinhos e utensílios que se mostram no vídeo", tipo:"Produto físico", ctx:"Cozinha", kits:[
+          ["fritadeira elétrica sem óleo","comida frita encharcada e cozinha toda engordurada","batata crocante saindo da cesta sem uma gota de óleo","Link na bio"],
+          ["escova elétrica de limpeza 9 em 1","esfregar o banheiro na mão cansa e não limpa o rejunte","escova girando no rejunte e a sujeira saindo na hora","Comenta EU QUERO"],
+          ["picador elétrico de legumes","perde meia hora cortando cebola e alho todo dia","legumes picados em segundos dentro do pote","Link na bio"]]},
+        { id:"faxina", nome:"Faxina e organização", emoji:"🧹", desc:"Limpeza, planner de faxina e casa em ordem", tipo:"Infoproduto", ctx:"Antes/depois", kits:[
+          ["planner de faxina da casa inteira","casa sempre bagunçada e faxina que nunca acaba","calendário de faxina cumprido na geladeira","Saiba mais"],
+          ["guia de organização de guarda-roupa","roupa amontoada e a porta nem fecha direito","guarda-roupa organizado por cor, antes e depois","Comenta EU QUERO"],
+          ["curso de diarista profissional","faz faxina pros outros sem preço e sem agenda cheia","agenda da semana cheia mostrada no celular","Saiba mais"]]},
+        { id:"moda", nome:"Moda e roupa", emoji:"👗", desc:"Look, provador e peça que veste bem", tipo:"Produto físico", ctx:"Provador de loja", kits:[
+          ["vestido midi florido pra festa","não acha vestido bonito que sirva bem e não aperte","giro completo na loja mostrando o caimento e a fenda","Link na bio"],
+          ["calça pantalona cintura alta","calça que marca e aperta na barriga o dia todo","provador com giro de corpo inteiro mostrando o caimento","Link na bio"],
+          ["conjunto de academia cintura alta","roupa de treino marcando e enrolando na barriga","provador da loja, giro completo mostrando o caimento no corpo","Comenta EU QUERO"]]},
+        { id:"costura-artesanato", nome:"Costura e artesanato", emoji:"🧵", desc:"Costura, crochê e feito à mão pra vender", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso de costura pra iniciantes","máquina parada em casa e medo de estragar o tecido","primeira peça costurada e vestida no corpo","Saiba mais"],
+          ["receitas de crochê pra vender","faz crochê lindo e não sabe precificar a peça","peças prontas enfileiradas com etiqueta de preço","Comenta EU QUERO"],
+          ["curso de artesanato pra feira e encomenda","quer vender o que faz mas ninguém conhece o trabalho","banca da feira montada com as peças expostas","Saiba mais"]]},
+        { id:"cabelo", nome:"Cabelo", emoji:"💇", desc:"Hidratação, cronograma e salão", tipo:"Produto físico", ctx:"Banheiro / skincare", kits:[
+          ["creme de hidratação pra cabelo ressecado","cabelo seco, sem brilho e quebrando nas pontas","passando a mão no cabelo macio no espelho, fios soltando","Link na bio"],
+          ["kit de cronograma capilar completo","cabelo elástico depois da química","antes e depois no espelho, mesma luz","Comenta EU QUERO"],
+          ["escova secadora modeladora","sair do banho e o cabelo arma pra todo lado","cabelo escovado e alinhado em minutos no espelho","Link na bio"]]},
+        { id:"maquiagem-perfume", nome:"Maquiagem e perfumaria", emoji:"💋", desc:"Make, body splash e perfume", tipo:"Produto físico", ctx:"Banheiro / skincare", kits:[
+          ["kit de maquiagem completo pra iniciantes","quer se maquiar e não sabe a ordem dos produtos","make pronta no espelho, passo a passo na bancada","Link na bio"],
+          ["body splash de longa duração","perfume caro que some em uma hora","borrifando e mostrando o frasco de perto na luz","Comenta EU QUERO"],
+          ["base de alta cobertura efeito matte","base craquelando e marcando cada linha do rosto","aplicação no rosto e close do acabamento no espelho","Link na bio"]]},
+        { id:"tenis", nome:"Tênis e calçados", emoji:"👟", desc:"Corrida, conforto e look do dia", tipo:"Produto físico", ctx:"Rua / look do dia", kits:[
+          ["tênis de corrida com amortecimento","joelho doendo depois de correr na rua","correndo na calçada e apertando a sola pra mostrar a maciez","Link na bio"],
+          ["papete confortável pro dia a dia","sapato bonito que machuca o pé em uma hora","andando na rua e mostrando a palmilha macia de perto","Comenta EU QUERO"],
+          ["tênis branco casual que combina com tudo","look pronto e nenhum sapato combina","três looks montados com o mesmo tênis na rua","Link na bio"]]},
+        { id:"pet", nome:"Pet", emoji:"🐶", desc:"Cachorro, gato e cuidado com o bichinho", tipo:"Produto físico", ctx:"Antes/depois", kits:[
+          ["brinquedo interativo pra cachorro ansioso","cachorro destruindo o sofá quando fica sozinho","cachorro brincando concentrado com o brinquedo no tapete","Link na bio"],
+          ["curso de adestramento básico em casa","cachorro puxa a guia e não obedece comando nenhum","cachorro sentado esperando o comando na calçada","Comenta EU QUERO"],
+          ["comedouro lento pra gato que come rápido demais","gato vomita a ração de tanto comer depressa","gato comendo devagar no comedouro novo","Link na bio"]]},
+        { id:"eletronicos", nome:"Eletrônicos e gadgets", emoji:"🎧", desc:"Fone, smartwatch e achadinho tech", tipo:"Produto físico", ctx:"Unboxing", kits:[
+          ["fone bluetooth com cancelamento de ruído","barulho do ônibus atrapalhando o trabalho","liga o cancelamento no meio da rua movimentada","Link na bio"],
+          ["smartwatch com monitoramento de treino","treina sem saber batimento nem distância","relógio no pulso mostrando o treino na tela","Comenta EU QUERO"],
+          ["mini projetor portátil","TV pequena demais pra assistir filme com a família","projetando na parede do quarto com a luz acesa","Link na bio"]]},
+        { id:"religiao", nome:"Religião e espiritualidade", emoji:"🙏", desc:"Fé, devocional e estudo bíblico", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["devocional diário de 90 dias","quer criar o hábito de orar e não consegue manter","devocional aberto na mesa com o café do lado","Saiba mais"],
+          ["estudo bíblico pra iniciantes","abre a Bíblia e não entende por onde começar","página marcada e anotada durante o estudo","Comenta EU QUERO"],
+          ["planner de oração e gratidão","oração sempre igual e sem constância","planner preenchido com os pedidos da semana","Saiba mais"]]},
+        { id:"relacionamento", nome:"Relacionamento", emoji:"❤️", desc:"Casamento, conquista e comunicação", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["guia de comunicação pra casais","conversa simples vira briga toda vez","casal conversando calmo na mesa da cozinha","Saiba mais"],
+          ["curso de conquista pra tímidos","trava e não sabe o que falar na primeira conversa","conversa natural acontecendo no café","Comenta EU QUERO"],
+          ["desafio de 30 dias pro casamento","rotina esfriou e os dois viraram só colegas de casa","calendário do desafio com os dias marcados","Saiba mais"]]},
+        { id:"infantil", nome:"Infantil e maternidade", emoji:"👶", desc:"Bebê, criança e rotina de mãe", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["guia de rotina do sono do bebê","noite inteira acordando de hora em hora","bebê dormindo tranquilo no berço à noite","Saiba mais"],
+          ["pack de atividades sem tela pra criança","criança grudada no celular o dia todo","criança brincando com a atividade impressa na mesa","Comenta EU QUERO"],
+          ["cardápio de introdução alimentar","medo de errar a comida do bebê na introdução","pratinho colorido do bebê pronto na cadeirinha","Saiba mais"]]},
+        { id:"carro-moto", nome:"Carro e moto", emoji:"🚗", desc:"Pneu, acessório e cuidado com o veículo", tipo:"Produto físico", ctx:"Rua / look do dia", kits:[
+          ["pneu novo com instalação inclusa","pneu careca e o carro derrapando na chuva","pneu careca do lado do pneu novo na loja","Comenta EU QUERO"],
+          ["aspirador portátil pra carro","carro cheio de areia e farelo no banco","aspirando o banco e a sujeira sumindo de perto","Link na bio"],
+          ["curso de mecânica básica pra motorista","qualquer barulho no carro vira medo de oficina cara","capô aberto mostrando o básico da revisão","Saiba mais"]]},
+        { id:"imovel", nome:"Imóveis", emoji:"🏡", desc:"Comprar, alugar e anunciar imóvel", tipo:"Serviço", ctx:"Antes/depois", kits:[
+          ["apartamento de 2 quartos perto do metrô","aluguel caro longe do trabalho todo dia","tour pelo apartamento mostrando sala, cozinha e varanda","Comenta EU QUERO"],
+          ["guia pra comprar o primeiro imóvel","sonha com a casa própria e não entende o financiamento","simulação organizada na tela do notebook","Saiba mais"],
+          ["curso de corretor de imóveis iniciante","quer entrar no ramo e não sabe captar o primeiro cliente","visita a um imóvel com o cliente ao lado","Comenta EU QUERO"]]},
+        { id:"servico-local", nome:"Serviço local", emoji:"📍", desc:"Limpeza, estética, oficina e atendimento", tipo:"Serviço", ctx:"Antes/depois", kits:[
+          ["limpeza de sofá a domicílio","sofá manchado e com cheiro de cachorro","máquina extraindo a sujeira do estofado, antes e depois","Comenta EU QUERO"],
+          ["massagem relaxante pra dor nas costas","costas travadas de tanto ficar sentado no trabalho","maca de massagem, chega tenso e sai relaxado","Comenta EU QUERO"],
+          ["diarista com faxina completa","casa bagunçada e sem tempo de limpar no fim de semana","antes e depois da sala no mesmo enquadramento","Saiba mais"]]},
+        { id:"app-site", nome:"App, site e ferramenta", emoji:"📱", desc:"Software, aplicativo e ferramenta online", tipo:"App/ferramenta", ctx:"Mesa de trabalho", kits:[
+          ["app de prompt profissional pra anúncios","falta de prompt profissional para criar criativos de anúncios","celular na mão mostrando o anúncio pronto tocando na tela","Saiba mais"],
+          ["ferramenta de agendamento pra salão e clínica","agenda no caderno e cliente faltando sem avisar","agenda do dia organizada na tela do celular","Comenta EU QUERO"],
+          ["site pronto pra negócio local","cliente procura no Google e não acha a empresa","site abrindo no celular com o botão de WhatsApp","Saiba mais"]]},
+        { id:"jardinagem", nome:"Jardinagem e plantas", emoji:"🌱", desc:"Horta, planta em casa e cultivo", tipo:"Infoproduto", ctx:"Antes/depois", kits:[
+          ["curso de horta em apartamento","quer tempero fresco e mata toda planta que compra","hortinha verde na varanda, colhendo o tempero","Saiba mais"],
+          ["guia de plantas que não morrem fácil","planta bonita na loja e murcha em casa em uma semana","planta recuperada e cheia de folha nova na janela","Comenta EU QUERO"],
+          ["kit de cultivo de morango em vaso","morango caro no mercado e sem gosto","morangos vermelhos colhidos do vaso na varanda","Link na bio"]]},
+        { id:"musica", nome:"Música", emoji:"🎸", desc:"Instrumento, canto e produção musical", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso de violão pra iniciantes","violão encostado porque os dedos não obedecem","primeira música tocada inteira sem parar","Saiba mais"],
+          ["curso de canto pra quem desafina","vergonha de cantar na frente dos outros","cantando a música afinado com o violão","Comenta EU QUERO"],
+          ["curso de teclado gospel pra igreja","quer tocar na igreja mas só sabe dois acordes","tocando o louvor completo no teclado","Saiba mais"]]},
+        { id:"loja-fisico", nome:"Loja e produto físico", emoji:"🛍️", desc:"Qualquer produto de loja ou e-commerce", tipo:"Produto físico", ctx:"Unboxing", kits:[
+          ["garrafa térmica de 1 litro","água esquenta na bolsa antes do meio-dia","gelo ainda inteiro dentro da garrafa no fim da tarde","Link na bio"],
+          ["organizador de cabos pra mesa de trabalho","mesa cheia de fio embolado atrás do monitor","antes e depois da mesa em 2 minutos","Comenta EU QUERO"],
+          ["vela aromática de baunilha","casa sem cheiro bom quando chega visita","vela acesa de perto com a chama dançando","Link na bio"]]},
+        { id:"infoproduto-geral", nome:"Infoproduto em geral", emoji:"🎓", desc:"Curso, ebook, pack ou mentoria de qualquer tema", tipo:"Infoproduto", ctx:"Mesa de trabalho", kits:[
+          ["curso online completo do seu tema","quer aprender mas o conteúdo solto na internet confunde","aulas organizadas abertas no celular, módulo a módulo","Saiba mais"],
+          ["pack de materiais prontos pra usar","perde horas montando tudo do zero toda vez","material pronto aberto e sendo usado na prática","Comenta EU QUERO"],
+          ["mentoria em grupo do seu nicho","estuda sozinho e trava sempre no mesmo ponto","chamada de mentoria acontecendo na tela do notebook","Saiba mais"]]}
+      ];
+      function salesNicheById(id) {
+        for (var i = 0; i < SALES_NICHES.length; i++) if (SALES_NICHES[i].id === id) return SALES_NICHES[i];
+        return null;
+      }
       function kitsFor(s) {
+        /* aba Vendas: com nicho ativo, o aleatório do UGC sorteia só
+           dentro do nicho (mesmo assunto/objetivo) */
+        if (styleState.salesNiche && s.n === "UGC realista (pessoa pra câmera)") {
+          var niche = salesNicheById(styleState.salesNiche);
+          if (niche) return niche.kits.map(function (k) { return k.concat([niche.tipo]); });
+        }
         var kits = (RANDOM_KITS[s.n] || []).slice();
         var ph = placeholderKit(s);
         /* exemplo com alternativas ("sérum / pack") não é um kit coerente */
@@ -3342,7 +3545,10 @@
         var refTokens = {};
         kitTokens(filled).forEach(function (w) { refTokens[w] = 1; });
         var hasRef = Object.keys(refTokens).length > 0;
-        var ctx = (styleState.contextTouched && styleState.contextTouched[s.c])
+        /* nicho de venda ativo já orienta o sorteio: contexto não pontua
+           (senão um kit só casa com o contexto e o aleatório trava) */
+        var ctx = (styleState.salesNiche && s.n === "UGC realista (pessoa pra câmera)") ? null
+          : (styleState.contextTouched && styleState.contextTouched[s.c])
           ? selectedStyleContext(s) : null;
         var ctxTokens = {};
         if (ctx) {
@@ -3378,7 +3584,7 @@
           if (altT.length) pool = altT;
         }
         /* não repete as últimas combinações (até 5, conforme o tamanho do pool) */
-        var recent = recentRandom("kit:" + s.n);
+        var recent = recentRandom("kit:" + s.n + (styleState.salesNiche ? ":" + styleState.salesNiche : ""));
         if (pool.length > 1 && recent.length) {
           var cut = Math.min(5, pool.length - 1, recent.length);
           var banned = {};
@@ -3387,7 +3593,7 @@
           if (fresh.length) pool = fresh;
         }
         var chosen = pool[Math.floor(Math.random() * pool.length)];
-        if (opts.remember) rememberRandom("kit:" + s.n, chosen.kit.join("|"));
+        if (opts.remember) rememberRandom("kit:" + s.n + (styleState.salesNiche ? ":" + styleState.salesNiche : ""), chosen.kit.join("|"));
         return chosen.kit;
       }
       /* índice da resposta de conteúdo -> índice no kit (venda tem o tipo
@@ -3539,6 +3745,7 @@
         cat: "Todas", q: "", selected: -1, step: 0, answers: {}, usePremise: true,
         personagem: { genero: "padrao", idade: "30", aparencia: "natural", roupa: "padrao" },
         camera: { enq: "auto", ang: "auto" },
+        salesNiche: null,
         /* contexto escolhido por categoria ("" = sem contexto, só o tema) */
         contextByCat: {
           "Humor": contextById(state.contextId).label,
@@ -3611,6 +3818,17 @@
         var mulher = "mulher brasileira de uns 32 anos, camiseta simples sem logo, cabelo preso, jeito natural de cliente de verdade";
         var nomeProd = trimWords(cleanAns(produto || ""), 8);
         /* tipo explícito/inferido manda na encenação (2026-12-30) */
+        if (tipo === "Infoproduto" && /receita|marmita|bolo|confeitaria|cardapio|culinaria/.test(p)) return {
+          pessoa: mulher,
+          cena: "cozinha de casa bem iluminada, bancada com ingredientes à vista e panela no fogo, celular apoiado mostrando " + nomeProd + " na tela (sem letra legível)",
+          acao: "fala pra câmera na cozinha, mostra o prato pronto de perto cortando ou puxando a textura, prova e aponta pro celular com as receitas",
+          provaVisual: "close da textura do prato pronto com vapor subindo e o celular com as receitas ao lado",
+          tipo: "infoproduto-comida",
+          acao1: "fala pra câmera na cozinha com os ingredientes na bancada e a panela no fogo ao lado",
+          acaoProva: "mostra o prato pronto de perto, corta ou puxa a textura com a colher e prova olhando pra câmera",
+          acaoFim: "segura o prato pronto perto da câmera, com o celular das receitas ao lado, e aponta pra baixo",
+          provaFalada: "Olha essa textura aqui, ó, e a receita tá toda no celular.",
+          provaCurta: "Olha essa textura aqui." };
         if (tipo === "Infoproduto") return {
           pessoa: mulher,
           cena: "mesa de casa bem iluminada, celular na mão mostrando " + nomeProd + " na tela (páginas/aulas rolando, sem letra legível)" +
@@ -3642,7 +3860,7 @@
           provaVisual: "o atendimento acontecendo de verdade, com o antes e o depois do serviço no mesmo enquadramento",
           tipo: "servico",
           acao1: "fala pra câmera no local do serviço, mostrando a situação antes do atendimento",
-          acaoProva: "mostra o atendimento acontecendo ao lado dela, com o resultado aparecendo no mesmo enquadramento",
+          acaoProva: "mostra o atendimento de " + nomeProd + " acontecendo ao lado dela, com o resultado aparecendo no mesmo enquadramento",
           acaoFim: "mostra o resultado final do serviço, sorri pra câmera e aponta pra baixo",
           provaFalada: "Olha o atendimento aqui, ó, e o resultado no final.",
           provaCurta: "Olha o resultado aqui, ó." };
@@ -4804,6 +5022,8 @@
       function selectStyle(i, opts) {
         opts = opts || {};
         styleState.selected = i;
+        var sSel = selectedStyle();
+        if (!sSel || sSel.c !== "Produto/Venda") styleState.salesNiche = null;
         styleState.step = 0;
         var s = selectedStyle();
         if (s) {
@@ -4859,6 +5079,39 @@
         var card = $("funnel-card");
         card.innerHTML = "";
 
+        /* aba Vendas: barra do nicho ativo + troca de estilo de venda */
+        var nicheAtivo = (s.c === "Produto/Venda" && styleState.salesNiche)
+          ? salesNicheById(styleState.salesNiche) : null;
+        if (nicheAtivo) {
+          var nbar = document.createElement("div");
+          nbar.className = "niche-bar";
+          var ntitle = document.createElement("b");
+          ntitle.textContent = nicheAtivo.emoji + " Nicho: " + nicheAtivo.nome;
+          var nchange = document.createElement("button");
+          nchange.type = "button"; nchange.className = "niche-change";
+          nchange.textContent = "Trocar nicho";
+          nchange.addEventListener("click", function () { openSalesGrid(); });
+          var nstyles = document.createElement("div");
+          nstyles.className = "niche-styles";
+          nstyles.setAttribute("role", "group");
+          nstyles.setAttribute("aria-label", "Estilo de venda");
+          ["UGC realista (pessoa pra câmera)", "Receita POV", "Antes / depois",
+           "Review / unboxing IA", "Fashion try-on / lookbook", "Produto macro / ASMR de produto"]
+          .forEach(function (nome) {
+            var idx = -1;
+            STYLES.forEach(function (st, i2) { if (st.n === nome) idx = i2; });
+            if (idx < 0) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "chip";
+            b.textContent = nome.replace(" realista (pessoa pra câmera)", "").replace(" IA", "").replace(" de produto", "");
+            b.setAttribute("aria-pressed", styleState.selected === idx ? "true" : "false");
+            b.addEventListener("click", function () { selectStyle(idx); });
+            nstyles.appendChild(b);
+          });
+          nbar.appendChild(ntitle); nbar.appendChild(nchange); nbar.appendChild(nstyles);
+          card.appendChild(nbar);
+        }
+
         var bar = document.createElement("div");
         bar.className = "funnel-bar";
         bar.setAttribute("role", "progressbar");
@@ -4911,10 +5164,17 @@
         });
         card.appendChild(input);
 
-        if (q.chips.length) {
+        var chipsEtapa = q.chips;
+        if (nicheAtivo && s.n === "UGC realista (pessoa pra câmera)" && !q.key) {
+          var cIdx = kitIndexFor(s, step);
+          var vistos = {};
+          chipsEtapa = nicheAtivo.kits.map(function (k) { return k[cIdx]; })
+            .filter(function (v) { if (!v || vistos[v]) return false; vistos[v] = 1; return true; });
+        }
+        if (chipsEtapa.length) {
           var sugg = document.createElement("div");
           sugg.className = "funnel-suggestions";
-          q.chips.forEach(function (chipText) {
+          chipsEtapa.forEach(function (chipText) {
             var b = document.createElement("button");
             b.type = "button";
             b.className = "chip";
@@ -5010,6 +5270,114 @@
           renderFunnel();
           $("funnel-prompt").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
         }
+      }
+
+
+      /* ===== aba Vendas (2026-12-30): grade de nichos -> funil UGC
+         orientado ao nicho. Voltar pra Vídeo/Imagem não apaga nada. ===== */
+      function salesTabsPressed(qual) {
+        [["tab-video", "video"], ["tab-image", "image"], ["tab-sales", "sales"]].forEach(function (t) {
+          var el = $(t[0]);
+          if (el) el.setAttribute("aria-pressed", qual === t[1] ? "true" : "false");
+        });
+      }
+      function renderSalesGrid() {
+        var grid = $("sales-grid"); if (!grid) return;
+        var q = normText(($("sales-search").value || "").trim());
+        grid.innerHTML = "";
+        var shown = 0;
+        SALES_NICHES.forEach(function (niche) {
+          if (q && normText(niche.nome + " " + niche.desc + " " + niche.tipo).indexOf(q) === -1) return;
+          shown++;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "niche-card";
+          b.setAttribute("aria-pressed", styleState.salesNiche === niche.id ? "true" : "false");
+          b.setAttribute("aria-label", "Vender no nicho " + niche.nome);
+          var em = document.createElement("span"); em.className = "niche-emoji"; em.textContent = niche.emoji;
+          var tx = document.createElement("span");
+          var nm = document.createElement("span"); nm.className = "niche-name"; nm.textContent = niche.nome;
+          var ds = document.createElement("span"); ds.className = "niche-desc"; ds.textContent = niche.desc;
+          tx.appendChild(nm); tx.appendChild(ds);
+          b.appendChild(em); b.appendChild(tx);
+          b.addEventListener("click", function () { openNiche(niche.id); });
+          grid.appendChild(b);
+        });
+        $("sales-empty").hidden = shown > 0;
+      }
+      function openSalesGrid() {
+        var main = document.querySelector("main.wrap");
+        main.classList.remove("img-mode");
+        main.classList.add("sales-mode");
+        $("mode-image").hidden = true;
+        $("mode-sales").hidden = false;
+        $("mode-funnel").hidden = true;
+        $("mode-humor").hidden = true;
+        $("mode-empty").hidden = true;
+        var pair = main.querySelector(".style-pair"); if (pair) pair.hidden = true;
+        $("quick-picks").hidden = true;
+        $("selected-info").hidden = true;
+        salesTabsPressed("sales");
+        renderSalesGrid();
+        window.scrollTo({ top: 0 });
+      }
+      function openNiche(id) {
+        var niche = salesNicheById(id); if (!niche) return;
+        var trocou = styleState.salesNiche !== id;
+        styleState.salesNiche = id;
+        var idx = -1;
+        STYLES.forEach(function (st, i) { if (st.n === "UGC realista (pessoa pra câmera)") idx = i; });
+        if (idx < 0) return;
+        var answers = answersFor(idx);
+        if (trocou) {
+          /* trocar de nicho limpa o conteúdo anterior pra não misturar
+             assuntos; opções (texto/formato/duração/tom/luz) ficam */
+          [0, 2, 3, 4].forEach(function (i) { answers[i] = ""; });
+          if (styleState.randomFilled) styleState.randomFilled[idx] = {};
+        }
+        answers[1] = niche.tipo;
+        styleState.contextByCat["Produto/Venda"] = niche.ctx || "";
+        if (!styleState.contextTouched) styleState.contextTouched = {};
+        styleState.contextTouched["Produto/Venda"] = true;
+        var main = document.querySelector("main.wrap");
+        main.classList.remove("img-mode");
+        main.classList.add("sales-mode");
+        $("mode-image").hidden = true;
+        $("mode-sales").hidden = true;
+        var pair = main.querySelector(".style-pair"); if (pair) pair.hidden = false;
+        selectStyle(idx);
+        salesTabsPressed("sales");
+        showToast(niche.emoji + " Nicho " + niche.nome + " — responde o funil ou toca no aleatório.");
+        var target = $("mode-funnel");
+        if (target) target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+      function exitSalesView() {
+        var main = document.querySelector("main.wrap");
+        main.classList.remove("sales-mode");
+        $("mode-sales").hidden = true;
+        var pair = main.querySelector(".style-pair"); if (pair) pair.hidden = false;
+      }
+      function buildSales() {
+        var tab = $("tab-sales");
+        if (tab) tab.addEventListener("click", function () {
+          var s = selectedStyle();
+          if (styleState.salesNiche && s && s.c === "Produto/Venda" && !$("mode-funnel").hidden) {
+            /* já está no funil do nicho: mantém, só reafirma a aba */
+            salesTabsPressed("sales");
+            return;
+          }
+          if (styleState.salesNiche && s && s.c === "Produto/Venda") {
+            openNiche(styleState.salesNiche);
+            return;
+          }
+          openSalesGrid();
+        });
+        ["tab-video", "tab-image"].forEach(function (id) {
+          var el = $(id);
+          if (el) el.addEventListener("click", exitSalesView);
+        });
+        var search = $("sales-search");
+        if (search) search.addEventListener("input", renderSalesGrid);
+        renderSalesGrid();
       }
 
       function buildQuickPicks() {
@@ -5112,6 +5480,7 @@
       }
       /* ================= LIGAÇÕES ================= */
       buildTopStyleSelect();
+      buildSales();
       buildQuickPicks();
       buildLevels();
       bankStats();
@@ -5126,6 +5495,7 @@
       if (newVideoBtn) newVideoBtn.addEventListener("click", function () {
         styleState.answers = {};
         styleState.randomFilled = {};
+        styleState.salesNiche = null;
         styleState.step = 0;
         styleState.cat = "Todas";
         styleState.q = "";
@@ -5535,6 +5905,8 @@
     $("mode-image").hidden = !image;
     $("tab-video").setAttribute("aria-pressed", image ? "false" : "true");
     $("tab-image").setAttribute("aria-pressed", image ? "true" : "false");
+    var tabSales = $("tab-sales");
+    if (tabSales) tabSales.setAttribute("aria-pressed", "false");
     window.scrollTo({top:0});
   }
   $("tab-video").addEventListener("click", function(){ setMode(false); });
@@ -5813,7 +6185,7 @@
   ["tab-video"].forEach(function(){}); /* mode-tabs inteiro abaixo */
   move(main.querySelector(".mode-tabs"),left);
   var pair=main.querySelector(".style-pair"); if(pair) pair.classList.add("video-only"); move(pair,left);
-  ["quick-picks","selected-info","mode-empty","mode-humor","mode-funnel"].forEach(function(id){
+  ["quick-picks","selected-info","mode-empty","mode-humor","mode-funnel","mode-sales"].forEach(function(id){
     var el=$(id); if(el){ el.classList.add("video-only"); move(el,left); }
   });
   move($("mode-image"),left);
