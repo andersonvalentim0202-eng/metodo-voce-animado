@@ -1675,7 +1675,7 @@
       /* opções universais do vídeo (funil completo): texto, formato, duração, tom */
       var videoOpts = { texto: "sem", formato: "9:16 vertical", duracao: "Sem limite · automático", tom: "Natural" };
       function applyOpt(key, val) {
-        if (!key || !val) return;
+        if (!key || !val || key === "tipoProduto") return; /* tipo fica na resposta do funil, por estilo */
         if (key === "texto") videoOpts.texto = /^com/i.test(val) ? "com" : "sem";
         else videoOpts[key] = val;
         Array.prototype.forEach.call(document.querySelectorAll('.vo-chips[data-opt="' + key + '"] .chip'), function (b) {
@@ -2967,11 +2967,27 @@
         { key: "tom", label: "Qual tom do vídeo?", ph: "O clima da fala e da cena",
           chips: ["Natural", "Engraçado", "Direto pra vender", "Emocional", "Tenso", "Calmo"], def: "Natural" }
       ];
+      /* tipo de produto (2026-12-30): muda cena e fala — infoproduto mostra
+         a tela/material, físico mostra o uso real, serviço o atendimento,
+         app a tela em uso. Sem resposta, o app infere pelo nome do produto. */
+      var TIPO_PRODUTO_OPT = { key: "tipoProduto", label: "Que tipo de produto é?",
+        ph: "Isso muda a cena e a fala: infoproduto mostra a tela, físico mostra o uso real",
+        chips: ["Infoproduto", "Produto físico", "Serviço", "App/ferramenta"], def: "" };
       function funnelFor(s) {
         var raw = FUNNELS[s.n] || FUNNEL_CATS[s.c] || FUNNEL_CATS["História"];
-        return raw.map(function (q) {
+        var qs = raw.map(function (q) {
           return { label: q[0], ph: q[1] || "", chips: q[2] || [] };
-        }).concat(FUNNEL_OPTS);
+        });
+        if (s.c === "Produto/Venda") qs.splice(1, 0, TIPO_PRODUTO_OPT);
+        return qs.concat(FUNNEL_OPTS);
+      }
+      function inferTipoProduto(s, produto) {
+        var p = normText(produto || "");
+        if (/app|aplicativo|software|plataforma|sistema online|ferramenta online/.test(p)) return "App/ferramenta";
+        if (/curso|ebook|e-book|pack|material|planilha|apostila|aula|treinamento|metodo|skill|digital|download|imprimivel|atividades|pdf|guia|manual|receitas em pdf/.test(p)) return "Infoproduto";
+        if (/servico|atendimento|consultoria|clinica|salao|barbearia|oficina|instalacao|limpeza|faxina|diarista|manutencao|reforma|aulas particulares|mentoria individual/.test(p)) return "Serviço";
+        if (/bastidores|motion tipografico/.test(normText(s.n))) return "Infoproduto";
+        return "Produto físico";
       }
       /* frase grandona dos 9 humores: monta das 4 respostas, lacuna tracejada
          enquanto a resposta não vem. {n:lacuna} = resposta n ou o texto da lacuna. */
@@ -3083,9 +3099,46 @@
         if (ex) return ex.split("/")[0].trim();
         return "direção concreta e simples, encenada na tela sem explicação longa";
       }
-      function productStaging(s, produto, prova, ctx) {
+      function productStaging(s, produto, prova, ctx, tipo) {
         var p = normText(produto || "");
         var mulher = "mulher brasileira de uns 32 anos, camiseta simples sem logo, cabelo preso, jeito natural de cliente de verdade";
+        var nomeProd = trimWords(cleanAns(produto || ""), 8);
+        /* tipo explícito/inferido manda na encenação (2026-12-30) */
+        if (tipo === "Infoproduto") return {
+          pessoa: mulher,
+          cena: "mesa de casa bem iluminada, celular na mão mostrando " + nomeProd + " na tela (páginas/aulas rolando, sem letra legível)" +
+            (/material|atividades|apostila|imprimivel|escola/.test(p) ? ", com folhas impressas do material espalhadas na mesa ao lado" : ", notebook ao fundo sem letras legíveis"),
+          acao: "fala direto pra câmera gesticulando, levanta o celular ao lado do rosto mostrando o material aberto na tela, rola as páginas com o dedo e termina apontando pra baixo",
+          provaVisual: "celular ao lado do rosto com " + nomeProd + " aberto na tela, páginas rolando, sem letra legível",
+          tipo: "infoproduto",
+          acao1: "fala direto pra câmera gesticulando, celular na mão ainda abaixado" +
+            (/material|atividades|escola/.test(p) ? ", mesa vazia na frente dela" : ""),
+          acaoProva: "levanta o celular ao lado do rosto mostrando " + nomeProd + " aberto na tela e rola as páginas com o dedo, apontando pra tela",
+          acaoFim: "celular ao lado do rosto com o material aberto na tela, olha pra câmera e aponta pra baixo",
+          provaFalada: "Olha aqui na tela, ó: tá tudo prontinho pra usar.",
+          provaCurta: "Olha o material aqui na tela." };
+        if (tipo === "App/ferramenta") return {
+          pessoa: "homem brasileiro de uns 30 anos, camiseta simples sem logo, jeito de criador gravando no quarto",
+          cena: "home office simples, mesa e notebook ao fundo sem letras legíveis, celular na mão com o app aberto na tela",
+          acao: "fala direto pra câmera gesticulando, levanta o celular ao lado do rosto mostrando " + nomeProd + " funcionando na tela e termina apontando pra baixo",
+          provaVisual: "celular na mão ao lado do rosto mostrando o app em uso e o resultado pronto tocando na tela, sem letra legível",
+          tipo: "app",
+          acao1: "fala direto pra câmera gesticulando, celular na mão ainda abaixado",
+          acaoProva: "levanta o celular ao lado do rosto mostrando o app funcionando na tela e aponta pra tela",
+          acaoFim: "celular ao lado do rosto com o resultado tocando na tela, olha pra câmera e aponta pra baixo",
+          provaFalada: "Olha isso aqui, ó: saiu prontinho do app, eu não fiz nada na mão.",
+          provaCurta: "Olha o resultado pronto aqui." };
+        if (tipo === "Serviço") return {
+          pessoa: mulher,
+          cena: "local real do serviço, bem iluminado, atendimento acontecendo ao fundo sem letras legíveis",
+          acao: "fala pra câmera como cliente de verdade, mostra o atendimento de " + nomeProd + " acontecendo ao lado dela e termina apontando pra baixo",
+          provaVisual: "o atendimento acontecendo de verdade, com o antes e o depois do serviço no mesmo enquadramento",
+          tipo: "servico",
+          acao1: "fala pra câmera no local do serviço, mostrando a situação antes do atendimento",
+          acaoProva: "mostra o atendimento acontecendo ao lado dela, com o resultado aparecendo no mesmo enquadramento",
+          acaoFim: "mostra o resultado final do serviço, sorri pra câmera e aponta pra baixo",
+          provaFalada: "Olha o atendimento aqui, ó, e o resultado no final.",
+          provaCurta: "Olha o resultado aqui, ó." };
         if (/pneu|roda|carro|moto|automotivo|borracharia/.test(p)) return {
           pessoa: "homem brasileiro de uns 35 anos, camiseta preta simples sem logo",
           cena: "interior de uma loja de pneus bem iluminada, com dois pneus apoiados na vertical: à esquerda um pneu velho e careca, à direita um pneu novo com sulcos profundos",
@@ -3130,7 +3183,7 @@
           acaoFim: "close final do rosto na mesma luz, sorrindo e apontando pra baixo",
           provaFalada: "Olha minha pele de perto agora, sem filtro nenhum.",
           provaCurta: "Olha minha pele de perto." };
-        if (/bastidores|motion tipografico/.test(normText(s.n)) || /pack|curso|app|aplicativo|skill|digital|ebook|planilha|metodo/.test(p)) return {
+        if (/bastidores|motion tipografico/.test(normText(s.n))) return {
           pessoa: "homem brasileiro de uns 30 anos, camiseta simples sem logo, jeito de criador gravando no quarto",
           cena: "home office simples, mesa e notebook ao fundo sem letras legíveis",
           acao: "fala direto pra câmera gesticulando, levanta o celular ao lado do rosto mostrando o resultado pronto tocando na tela e termina apontando pra baixo",
@@ -3165,12 +3218,12 @@
           provaCurta: "Olha esse depois aqui." };
         return {
           pessoa: mulher,
-          cena: "ambiente real onde o produto é usado no dia a dia, luz natural de celular",
-          acao: "apresenta o problema olhando pra câmera, demonstra o produto em uso real (na mão só se for pequeno e de segurar; se for grande, ao lado dela, no lugar onde ele é usado) e termina apontando pra baixo",
+          cena: "ambiente real onde " + nomeProd + " é usado no dia a dia, luz natural de celular, produto visível em cena",
+          acao: "apresenta o problema olhando pra câmera, demonstra " + nomeProd + " em uso real (na mão só se for pequeno e de segurar; se for grande, ao lado dela, no lugar onde ele é usado) e termina apontando pra baixo",
           provaVisual: "a demonstração em uso real: " + prova,
           tipo: "generico",
-          acao1: "apresenta o problema olhando pra câmera, com o produto visível em cena",
-          acaoProva: "demonstra o produto em uso real (na mão só se for pequeno; se for grande, ao lado dela, onde ele é usado): " + prova,
+          acao1: "apresenta o problema olhando pra câmera, com " + nomeProd + " visível em cena",
+          acaoProva: "demonstra " + nomeProd + " em uso real (na mão só se for pequeno; se for grande, ao lado dela, onde ele é usado): " + prova,
           acaoFim: "mostra o resultado da demonstração e aponta pra baixo",
           provaFalada: "Olha isso funcionando de verdade aqui, ó.",
           provaCurta: "Olha isso de perto aqui." };
@@ -3231,56 +3284,108 @@
         if (/^comenta/i.test(c)) return capFirst(trimWords(c.replace(/\s+aí embaixo$/i, ""), 6)) + " aí embaixo";
         return capFirst(trimWords(c, 7));
       }
-      function produtoRef(p) {
-        var t = trimWords(cleanAns(p), 6);
+      function produtoRef(p, max) {
+        var t = trimWords(cleanAns(p), max || 8);
         var low = t.charAt(0).toLowerCase() + t.slice(1);
-        var fem = /^(planilha|receita|roupa|peça|calça|manga|fruta|pomada)/i.test(t);
+        var fem = /^(planilha|receita|roupa|peça|calça|manga|fruta|pomada|apostila|atividade|ferramenta|limpeza|consultoria|mentoria)/i.test(t);
         return (fem ? "essa " : "esse ") + low;
       }
-      /* dor do funil reescrita como fala de gente, nunca frase de formulário */
+      /* O funil é a especificação/objetivo da montagem (2026-12-30): a dor
+         escrita NÃO entra como eco literal na fala — vira gancho falado e
+         natural, mas o conteúdo específico dela (o tema) sempre aparece e
+         fica reconhecível. Nunca frase de formulário, nunca genérico. */
       function hookFalado(filled, raw) {
         var dorRaw = ((raw || [])[1] || "").trim();
-        var dor = cleanAns(filled[1]);
+        var dor = cleanAns(filled[1])
+          .replace(/^(a dor( do cliente)? é|o problema é|dor:|problema:)\s*/i, "")
+          .replace(/\s+para\s+/gi, " pra ");
         var tudo = normText((filled[0] || "") + " " + dor);
         if (!dorRaw) return "Mano, cê também tá cansado disso todo dia, né?";
-        if (/prompt|criativo|anuncio/.test(tudo)) return "Mano, teu criativo sai feio porque o prompt tá fraco, né?";
+        if (/prompt|criativo|anuncio/.test(tudo) && /prompt|criativo|anuncio|video/.test(normText(dor))) return "Mano, teu criativo sai feio porque o prompt tá fraco, né?";
         if (/pneu/.test(tudo)) return /final de ano|estrada|viagem/.test(normText(dor))
           ? "Mano, vai pegar estrada com esse pneu careca aí?"
           : "Teu pneu já era, né? E tu ainda rodando assim...";
         var m = dor.match(/^falta de (.+)$/i);
-        if (m) return "Cansado de ficar sem " + trimWords(m[1], 6) + ", né?";
-        m = dor.match(/^dificuldade (?:em|para|pra) (.+)$/i);
-        if (m) return "Tá difícil pra " + trimWords(m[1], 6) + ", né? Eu sei bem como é.";
-        m = dor.match(/^n[aã]o consigo (.+)$/i);
-        if (m) return "Tu também não consegue " + trimWords(m[1], 6) + "? Cara, eu era igualzinho.";
-        if (dor.split(/\s+/).length <= 10 && /\b(eu|tu|você|tá|está|era|foi|nunca|não|postava|vendia|perdia|ninguém)\b/i.test(dor)) {
-          return capFirst(trimWords(dor, 10)) + "?";
+        if (m) {
+          var tema = trimWords(m[1], 10);
+          var tempo = tema.match(/^(.*?)\s+(pra|para|na|no|em)\s+(volta às aulas|começo do ano|final de ano|verão|inverno|natal|ano novo)$/i);
+          if (tempo && /volta|começo|final|natal|ano novo/.test(tempo[3])) {
+            return capFirst(tempo[3]) + " chegando e tu ainda sem " + trimWords(tempo[1], 7) + "?";
+          }
+          return "Mano, tu ainda tá sem " + tema + "?";
         }
-        return "Isso aqui também te trava todo dia, né?";
+        m = dor.match(/^ficar sem (.+)$/i);
+        if (m) {
+          var resto = trimWords(m[1].replace(/,?\s*(no começo do ano|no inicio do ano)\s+(na|pra)\s+/i, " na "), 11);
+          var volta = resto.match(/^(.*?)[,\s]+(?:na\s+)?(volta às aulas|começo do ano|final de ano)$/i);
+          if (volta) return capFirst(volta[2]) + " chegando e tu ainda sem " + trimWords(volta[1], 7) + "?";
+          return "Mano, ficar sem " + resto + "? Ninguém merece.";
+        }
+        /* dor fit: objetivo trabalhado em gancho, sem promessa de resultado */
+        if (/treina|academia|dieta|emagrec|balanca|balança/.test(normText(dor)) && /emagrec|resultado|balanca|peso|nao sai|não sai/.test(normText(dor))) {
+          if (/treina|academia/.test(normText(dor)) && /dieta/.test(normText(dor))) return "Tu treina, faz dieta, e a balança não sai do lugar?";
+          if (/dieta/.test(normText(dor))) return "Tu faz dieta há um tempão e a balança não sai do lugar?";
+          return "Tu treina, treina, e a balança não sai do lugar?";
+        }
+        m = dor.match(/^dificuldade (?:em|para|pra) (.+)$/i);
+        if (m) return "Tá difícil pra " + trimWords(m[1], 8) + ", né? Eu sei bem como é.";
+        m = dor.match(/^n[aã]o consigo (.+)$/i);
+        if (m) return "Tu também não consegue " + trimWords(m[1], 8) + "? Cara, eu era igualzinho.";
+        m = dor.match(/^(?:eu\s+)?(postava|vendia|perdia|tentava|gastava|trabalhava)\s+(.+)$/i);
+        if (m) return "Cê também " + m[1].toLowerCase() + " " + trimWords(m[2], 8) + " e nada mudava, né?";
+        if (/\?$/.test(dorRaw)) return capFirst(trimWords(dor, 14)) + "?";
+        /* objetivo em frase nominal/infinitivo: produz o gancho a partir do
+           tema específico, sem copiar a redação do funil */
+        var temaCurto = trimWords(dor.replace(/^(ter que|precisar|gastar com|perder tempo com)\s+/i, ""), 11);
+        if (/^(ter que|precisar)\s+/i.test(dor)) return "Mano, ter que " + temaCurto + " toda vez? Isso cansa, né?";
+        if (/\b(eu|tu|você|cê|tá|está|era|foi|nunca|ninguém|não)\b/i.test(dor) && dor.split(/\s+/).length <= 14) {
+          return "Mano, " + (dor.charAt(0).toLowerCase() + dor.slice(1)) + ", né?";
+        }
+        return "Mano, " + temaCurto + " te trava todo dia, né?";
       }
       function produtoFrase(filled, raw, st) {
         if (/prompt/.test(normText(filled[0] || ""))) return "Aí eu respondo rapidinho e ele monta prontinho.";
-        if (st && st.tipo === "digital") return "Ele faz a parte chata por mim, direto do celular mesmo.";
         if (!((raw || [])[0] || "").trim()) return "Aí eu achei um negócio simples que resolveu, saca?";
+        if (st && st.tipo === "infoproduto") return "Aí eu peguei " + produtoRef(filled[0], 4) + " e resolveu na hora.";
+        if (st && (st.tipo === "app" || st.tipo === "digital")) return "Ele faz a parte chata por mim, direto do celular mesmo.";
+        if (st && st.tipo === "servico") return "Aí eu chamei " + produtoRef(filled[0]) + " e resolveu, mano.";
         return "Aí eu peguei " + produtoRef(filled[0]) + " e, mano, resolveu.";
       }
       function resultadoFrase(st) {
-        if (st && st.tipo === "digital") return "Roda no celular e no PC, sem frescura nenhuma.";
+        if (st && st.tipo === "infoproduto") return "Baixa no celular e já usa, sem esperar entrega nenhuma.";
+        if (st && (st.tipo === "app" || st.tipo === "digital")) return "Roda no celular e no PC, sem frescura nenhuma.";
+        if (st && st.tipo === "servico") return "Agenda rapidinho e resolve sem dor de cabeça, tá ligado?";
         if (st && st.tipo === "pneu") return "Pneu novinho, sulco fundo... aí sim dá pra viajar tranquilo, né?";
         return "É bem simples de usar e o resultado tu vê na hora, tá ligado?";
       }
       function provaFrase(filled, raw, st) {
         var provaRaw = ((raw || [])[2] || "").trim();
-        if (provaRaw && provaRaw.split(/\s+/).length >= 4 && !/antes\/depois/i.test(provaRaw)) {
-          return "Olha isso aqui, ó: " + trimWords(cleanAns(provaRaw), 8) + ".";
+        if (provaRaw) {
+          /* prova do funil é objetivo: vira fala natural com o tema dela,
+             nunca some atrás da frase padrão do staging */
+          var tema = trimWords(cleanAns(provaRaw).replace(/\s+para\s+/gi, " pra "), 10);
+          if (/antes\s*\/?\s*depois/i.test(tema)) return "Olha o antes e o depois aqui, ó, no mesminho lugar.";
+          if (/^(mostrar|demonstração|demonstracao|teste|resultado)\b/i.test(tema)) {
+            return "Olha isso aqui, ó: " + tema.charAt(0).toLowerCase() + tema.slice(1) + ".";
+          }
+          return "Olha aqui, ó: " + tema.charAt(0).toLowerCase() + tema.slice(1) + ".";
         }
         return (st && st.provaFalada) || "Olha isso funcionando de verdade aqui.";
       }
-      /* fala de um beat fora de Produto/Venda: resposta curta vira narração,
-         resposta vazia vira frase falável padrão da categoria */
-      function beatFala(filled, raw, i, fallback, punct) {
+      /* fala de um beat fora de Produto/Venda: a resposta do funil é o
+         objetivo/especificação — a fala é PRODUZIDA a partir dela, com o
+         conteúdo específico preservado, nunca eco literal da resposta.
+         Resposta vazia vira frase falável padrão da categoria. */
+      function beatFala(filled, raw, i, fallback, punct, papel) {
         if (!((raw || [])[i] || "").trim()) return fallback;
-        return capFirst(trimWords(cleanAns(filled[i]), 16)) + (punct || ".");
+        var tema = trimWords(cleanAns(filled[i]).replace(/\s+para\s+/gi, " pra "), 13);
+        var temaBaixo = tema.charAt(0).toLowerCase() + tema.slice(1);
+        if (papel === "abertura") return "Mano, imagina só: " + temaBaixo + ".";
+        if (papel === "piora") return "E aí piorou, ó: " + temaBaixo + ".";
+        if (papel === "fecho") return "E no fim, mano: " + temaBaixo + "!";
+        if (papel === "conclusao") return "Então guarda isso aqui, ó: " + temaBaixo + "!";
+        if (papel === "linha") return "Fica aí e repara: " + temaBaixo + "!";
+        return "Olha isso aqui, ó: " + temaBaixo + (punct || ".");
       }
       function speechBeats(s, filled, cta, raw, clipes, st) {
         var falas;
@@ -3313,28 +3418,28 @@
           var exemplo = ((raw || [])[2] || "").trim()
             ? "Olha o exemplo aqui, ó: " + trimWords(cleanAns(filled[2]), 12) + "."
             : "Olha o exemplo rolando na tela aqui, ó, pecinha por pecinha.";
-          var concl = beatFala(filled, raw, 3, "E é assim, ó, que funciona por dentro. Legal, né?", "!");
+          var concl = beatFala(filled, raw, 3, "E é assim, ó, que funciona por dentro. Legal, né?", "!", "conclusao");
           if (clipes === 1) falas = [pergunta + " " + concl];
           else if (clipes === 2) falas = [pergunta + " " + apoio, exemplo + " " + concl];
           else if (clipes === 3) falas = [pergunta + " " + apoio, exemplo, concl];
           else falas = [pergunta, apoio, exemplo, concl];
         } else if (s.c === "Estético") {
-          var linha = beatFala(filled, raw, 3, "", "!");
-          if (!linha) linha = beatFala(filled, raw, 0, "Fica aí e olha isso até o fim, vai.", "!");
+          var linha = beatFala(filled, raw, 3, "", "!", "linha");
+          if (!linha) linha = beatFala(filled, raw, 0, "Fica aí e olha isso até o fim, vai.", "!", "linha");
           falas = [linha, "Repara nesse detalhe aqui, ó.", "Fica mais um pouquinho e olha isso aqui.", linha].slice(0, clipes);
         } else { /* Humor e História */
           var fb = s.c === "História"
             ? ["Mano, ninguém acreditou quando isso aconteceu naquela noite.", "E aí, do nada, a situação piorou de um jeito que ninguém esperava.", "Ninguém tava preparado pro que veio depois, tá ligado?", "E foi aí que tudo mudou pra sempre, mano!"]
             : ["Mano, olha o que aconteceu aqui, do nada, sem ninguém pedir.", "E aí piorou de um jeito absurdo, bem na frente de todo mundo.", "Ninguém tava preparado pra isso, nem ele mesmo, saca?", "E foi aí que tudo deu errado de vez, mano!"];
-          var abertura = beatFala(filled, raw, 1, fb[0]);
-          var piora = beatFala(filled, raw, 2, fb[1]);
+          var abertura = beatFala(filled, raw, 1, fb[0], ".", "abertura");
+          var piora = beatFala(filled, raw, 2, fb[1], ".", "piora");
           var fechoRaw = cleanAns(filled[3] || "");
           var fecho = !((raw || [])[3] || "").trim() ? fb[3]
             : /^final aberto$/i.test(fechoRaw) ? "E ninguém sabe o que aconteceu depois, tá ligado?"
             : /entidade vence/i.test(fechoRaw) ? "E no fim, mano, a entidade venceu."
             : /escapa por pouco/i.test(fechoRaw) ? "Ele escapou, pô. Por muito pouco."
             : /cliffhanger|parte 2/i.test(fechoRaw) ? "E a continuação disso... ninguém esperava, mano."
-            : beatFala(filled, raw, 3, fb[3], "!");
+            : beatFala(filled, raw, 3, fb[3], "!", "fecho");
           if (clipes === 1) falas = [abertura + " " + fecho];
           else if (clipes === 2) falas = [abertura, fecho];
           else if (clipes === 3) falas = [abertura, piora, fecho];
@@ -3353,14 +3458,22 @@
             .replace(/estão/g, "tão").replace(/estou/g, "tô")
             .replace(/ para /g, " pra ");
         });
-        /* teto por clipe: ~20 palavras em 8s, sem cortar o fecho/CTA */
+        /* teto por clipe: ~20 palavras em 8s. O gancho (tema da dor) e o
+           fecho/CTA são protegidos — quem encolhe é o meio da fala. */
         return falas.map(function (f) {
           var w = f.split(/\s+/);
           if (w.length <= 20) return f;
-          var frases = f.match(/[^.!?]+[.!?]+/g) || [f];
+          var frases = (f.match(/[^.!?]+[.!?]+/g) || [f]).map(function (x) { return x.trim(); });
           while (frases.join(" ").split(/\s+/).length > 20 && frases.length > 2) frases.splice(1, 1);
-          var out = frases.join(" ").replace(/\s+/g, " ");
-          return out.split(/\s+/).length > 20 ? trimWords(out, 20) + "." : out;
+          var out = frases.join(" ");
+          if (out.split(/\s+/).length <= 20) return out;
+          if (frases.length === 2) {
+            var primeira = frases[0];
+            var resto = 20 - primeira.split(/\s+/).length;
+            if (resto >= 3) return primeira + " " + trimWords(frases[1].replace(/[.!?]+$/, ""), resto) + ".";
+            return trimWords(primeira.replace(/[.!?]+$/, ""), 20) + "?";
+          }
+          return trimWords(out, 20) + ".";
         });
       }
       function actionBeats(s, filled, raw, clipes, st) {
@@ -3744,18 +3857,26 @@
         var ctx = selectedStyleContext(s);
         var funnel = funnelFor(s);
         var answers = answersFor(styleState.selected);
-        var questions = funnel.slice(0, funnel.length - FUNNEL_OPTS.length);
+        /* perguntas de conteúdo (sem as opções com key: tipo/texto/formato/
+           duração/tom) — os índices de filled/raw seguem o conteúdo */
+        var contentIdx = funnel.map(function (q, i) { return q.key ? -1 : i; }).filter(function (i) { return i >= 0; });
+        var questions = contentIdx.map(function (i) { return funnel[i]; });
+        var rawAnswers = contentIdx.map(function (i) { return answers[i] || ""; });
         var filled = questions.map(function (q, i) {
-          var a = (answers[i] || "").trim();
+          var a = (rawAnswers[i] || "").trim();
           return a || defaultAnswer(s, q, ctx);
         });
+        var tipoIdx = funnel.findIndex(function (q) { return q.key === "tipoProduto"; });
+        var tipoProduto = s.c === "Produto/Venda"
+          ? ((tipoIdx >= 0 && (answers[tipoIdx] || "").trim()) || inferTipoProduto(s, filled[0]))
+          : null;
         var cta = null;
         questions.forEach(function (q, i) { if (/cta|end card/i.test(q.label)) cta = filled[i]; });
         var headline = s.p ? humorHeadline(s, answers, true) : "";
         var autoDur = semLimiteDuracao();
         var clipes = autoDur ? autoClipes(s)
           : Math.max(1, Math.round((parseInt(videoOpts.duracao, 10) || 8) / 8));
-        var st = s.c === "Produto/Venda" ? productStaging(s, filled[0], filled[2], ctx) : null;
+        var st = s.c === "Produto/Venda" ? productStaging(s, filled[0], filled[2], ctx, tipoProduto) : null;
         var cena, pessoa, rotuloPessoa;
         if (st) {
           cena = st.cena;
@@ -3788,9 +3909,19 @@
         var camera = trimWords(cleanDirection(s.cam).split(";")[0].replace(/\.$/, ""), 14);
         var continuo = !/corte/i.test(s.cam.replace(/sem cortes[^.;]*/gi, ""));
         var narCurto = trimWords(cleanDirection(s.nar).split(";")[0].replace(/\.$/, ""), 7).toLowerCase();
-        var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, answers, clipes, st) : null;
+        var falas = styleHasSpeech(s) ? speechBeats(s, filled, cta, rawAnswers, clipes, st) : null;
         var voz = (falas && clipes > 1) ? voiceLock(s, pessoa, rotuloPessoa) : null;
-        var acoes = actionBeats(s, filled, answers, clipes, st);
+        var acoes = actionBeats(s, filled, rawAnswers, clipes, st);
+        /* estilo sem fala: a especificação do funil entra na ação/cena,
+           senão a resposta some (antes/depois, macro, fashion, ASMR) */
+        if (!falas) {
+          [1, 2, 3].forEach(function (ai, k) {
+            if (!((rawAnswers[ai] || "").trim())) return;
+            if (/^(saiba mais|link na bio|comenta|salva|manda)\b/i.test(cleanAns(filled[ai]))) return;
+            var alvo = Math.min(k, acoes.length - 1);
+            acoes[alvo] += " — especificação da cena: " + trimWords(cleanAns(filled[ai]), 12);
+          });
+        }
         var blocks = [];
         var clipTexts = [];
         for (var i = 0; i < clipes; i++) {
@@ -4433,9 +4564,9 @@
       cenario:"bar de churrasco à noite, luzes penduradas e fumaça da grelha",
       logo:"frasco de laboratório com botão de play dentro",
       post:"criador gravando vídeo no quarto com ring light"};
-    linhas.push("Crie uma imagem: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".");
+    linhas.push("Crie uma imagem com este assunto principal em cena: " + (assunto || ASSUNTO_DEF[state.style.id] || ASSUNTO_DEF.post) + ".");
     linhas.push(state.style.base + ".");
-    linhas.push(capFirstImg(extra || "luz bonita, cores vivas e composição limpa") + ".");
+    linhas.push("Clima e detalhes da cena: " + (extra || "luz bonita, cores vivas e composição limpa") + ".");
     linhas.push("Estilo visual " + state.visual.toLowerCase() + ", formato " + state.ratio + ", alta resolução, imagem nítida.");
     if (state.texto === "com") {
       var t = $("img-texto-val").value.trim();

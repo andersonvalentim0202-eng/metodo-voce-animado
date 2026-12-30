@@ -1,5 +1,5 @@
 /* Lab Prompt — service worker básico (PWA instalável) */
-const CACHE = 'labprompt-v14';
+const CACHE = 'labprompt-v15';
 const ASSETS = [
   '/animalab/',
   '/animalab/manifest.webmanifest',
