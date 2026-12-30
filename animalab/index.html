@@ -1731,7 +1731,7 @@
             formatoRule() + " Cena única e contínua, sem cortes, sem troca de cenário. " + base + "\n" +
             "Ação: " + acao + "\n" +
             (fala
-              ? "Fala: narrador masculino brasileiro, humanizado, com emoção e pausa natural, diz exatamente: \u201c" + fala + "\u201d"
+              ? "Fala: narrador masculino brasileiro, tom de fofoca relaxada entre amigos, gíria natural, pausas e respiração de conversa, ênfase nas palavras-chave, sem voz de locutor nem leitura robótica, diz exatamente: \u201c" + fala + "\u201d"
               : "Sem fala neste clipe: só reação, som ambiente e um efeito seco engraçado.") + "\n" +
             textoRule(n === 1 ? written : null, n > 1);
         }
@@ -3095,7 +3095,7 @@
           acao1: "aponta pro pneu velho e careca olhando pra câmera, com o pneu novo visível ao lado",
           acaoProva: "passa a mão nos sulcos profundos do pneu novo, com o careca ao lado pra comparar",
           acaoFim: "olha pra câmera ao lado do pneu novo e aponta pra baixo",
-          provaFalada: "Olha esses sulcos aqui do pneu novo.",
+          provaFalada: "Olha esses sulcos aqui, ó, do pneu novo.",
           provaCurta: "Olha a diferença nos sulcos." };
         if (/receita/.test(normText(s.n)) || /bolo|comida|chocolate|queijo|marmita|tempero|frango|pizza/.test(p)) return {
           pessoa: mulher,
@@ -3117,7 +3117,7 @@
           acao1: "entra no quadro de corpo inteiro vestindo a peça e para de frente pro espelho",
           acaoProva: "gira devagar de corpo inteiro e aproxima o detalhe do tecido da câmera",
           acaoFim: "pose final de corpo inteiro olhando pra câmera e apontando pra baixo",
-          provaFalada: "Olha o caimento disso no corpo.",
+          provaFalada: "Olha o caimento disso aqui no corpo, mano.",
           provaCurta: "Olha o caimento no corpo." };
         if (/serum|creme|pele|skincare|maquiagem|batom|gloss|perfume|shampoo|cabelo/.test(p)) return {
           pessoa: mulher,
@@ -3128,7 +3128,7 @@
           acao1: "mostra o rosto de perto no espelho, sem filtro, e fala pra câmera",
           acaoProva: "aplica o produto olhando pro espelho e vira o rosto pra câmera, close na pele",
           acaoFim: "close final do rosto na mesma luz, sorrindo e apontando pra baixo",
-          provaFalada: "Olha minha pele de perto agora.",
+          provaFalada: "Olha minha pele de perto agora, sem filtro nenhum.",
           provaCurta: "Olha minha pele de perto." };
         if (/bastidores|motion tipografico/.test(normText(s.n)) || /pack|curso|app|aplicativo|skill|digital|ebook|planilha|metodo/.test(p)) return {
           pessoa: "homem brasileiro de uns 30 anos, camiseta simples sem logo, jeito de criador gravando no quarto",
@@ -3139,7 +3139,7 @@
           acao1: "fala direto pra câmera gesticulando, celular na mão ainda abaixado",
           acaoProva: "levanta o celular ao lado do rosto mostrando o vídeo pronto tocando na tela e aponta pra tela",
           acaoFim: "celular ao lado do rosto com o resultado tocando, olha pra câmera e aponta pra baixo",
-          provaFalada: "Olha esse anúncio pronto: saiu direto dele, sem eu editar nada.",
+          provaFalada: "Olha esse anúncio aqui, ó: saiu prontinho dele, eu não editei nada.",
           provaCurta: "Olha o resultado pronto aqui." };
         if (/review|unboxing|macro/.test(normText(s.n)) || /projetor|fone|celular|gadget|eletronico|relogio|drone/.test(p)) return {
           pessoa: "mãos de uma pessoa brasileira de uns 30 anos, unhas naturais, sem anéis chamativos",
@@ -3150,7 +3150,7 @@
           acao1: "mostra o produto inteiro na mesa e começa a abrir/testar com as mãos",
           acaoProva: "testa o produto em uso real, close no detalhe que prova se funciona",
           acaoFim: "produto funcionando em primeiro plano, mão apontando pro detalhe e depois pra baixo",
-          provaFalada: "Olha o teste acontecendo aqui, sem corte.",
+          provaFalada: "Olha o teste rolando aqui, ó, sem corte nenhum.",
           provaCurta: "Olha o teste aqui, sem corte." };
         if (/antes/.test(normText(s.n))) return {
           pessoa: mulher,
@@ -3161,7 +3161,7 @@
           acao1: "mostra o antes sofrido no enquadramento travado, sem esconder nada",
           acaoProva: "processo rápido de transformação no mesmo enquadramento e mesma luz",
           acaoFim: "pausa no depois, mesmo ângulo do antes, olhando pra câmera e apontando pra baixo",
-          provaFalada: "Olha esse depois aqui, no mesmo lugar.",
+          provaFalada: "Olha esse depois aqui, ó, no mesminho lugar.",
           provaCurta: "Olha esse depois aqui." };
         return {
           pessoa: mulher,
@@ -3172,7 +3172,7 @@
           acao1: "apresenta o problema olhando pra câmera, com o produto visível em cena",
           acaoProva: "demonstra o produto em uso real (na mão só se for pequeno; se for grande, ao lado dela, onde ele é usado): " + prova,
           acaoFim: "mostra o resultado da demonstração e aponta pra baixo",
-          provaFalada: "Olha isso funcionando de verdade aqui.",
+          provaFalada: "Olha isso funcionando de verdade aqui, ó.",
           provaCurta: "Olha isso de perto aqui." };
       }
       function styleHasSpeech(s) {
@@ -3196,10 +3196,10 @@
         var timbre = /grave/.test(s.nar) ? "timbre grave"
           : /calma|calorosa|suave/.test(s.nar) ? "timbre médio e caloroso" : "timbre médio";
         if (/multi-personagem/.test(s.n)) {
-          return "mesmas vozes em todos os clipes: vozes contrastantes por personagem, sotaque pt-BR natural";
+          return "mesmas vozes em todos os clipes: vozes contrastantes por personagem, sotaque pt-BR natural, entrega de conversa relaxada com pausas, respiração e ênfase só nas palavras-chave, sem voz de locutor nem leitura robótica";
         }
         if (/objeto falante/.test(s.n)) {
-          return "mesma voz em todos os clipes: voz do objeto, timbre médio e expressivo, sotaque pt-BR natural";
+          return "mesma voz em todos os clipes: voz do objeto, timbre médio e expressivo, sotaque pt-BR natural, entrega de conversa relaxada com pausas e respiração, sem leitura robótica";
         }
         var quem;
         if (/\bmulher\b|\bfeminina\b/.test(pessoa || "")) {
@@ -3212,7 +3212,7 @@
           quem = "voz de narrador brasileiro de uns 35 anos";
           if (timbre === "timbre médio") timbre = "timbre médio-grave";
         }
-        return "mesma voz em todos os clipes: " + quem + ", " + timbre + ", sotaque pt-BR natural";
+        return "mesma voz em todos os clipes: " + quem + ", " + timbre + ", sotaque pt-BR natural, entrega de conversa relaxada: ritmo de quem tá falando com um amigo, pausas naturais, respiração audível de leve, ênfase só nas palavras-chave, sem voz de locutor nem leitura robótica";
       }
       /* ===== rodada 2 (2026-12-28): prompt enxuto, um bloco por clipe,
          fala falada por clipe — só informações necessárias ===== */
@@ -3226,8 +3226,8 @@
       }
       function ctaFalado(cta) {
         var c = cleanAns(cta || "Saiba Mais");
-        if (/^saiba mais$/i.test(c)) return "Toca em Saiba Mais";
-        if (/link na bio/i.test(c)) return "Corre no link da bio";
+        if (/^saiba mais$/i.test(c)) return "Toca aí em Saiba Mais, vai";
+        if (/link na bio/i.test(c)) return "Corre lá no link da bio, vai";
         if (/^comenta/i.test(c)) return capFirst(trimWords(c.replace(/\s+aí embaixo$/i, ""), 6)) + " aí embaixo";
         return capFirst(trimWords(c, 7));
       }
@@ -3242,37 +3242,37 @@
         var dorRaw = ((raw || [])[1] || "").trim();
         var dor = cleanAns(filled[1]);
         var tudo = normText((filled[0] || "") + " " + dor);
-        if (!dorRaw) return "Cansado desse problema todo dia?";
-        if (/prompt|criativo|anuncio/.test(tudo)) return "Teu criativo tá saindo feio porque o prompt tá fraco?";
+        if (!dorRaw) return "Mano, cê também tá cansado disso todo dia, né?";
+        if (/prompt|criativo|anuncio/.test(tudo)) return "Mano, teu criativo sai feio porque o prompt tá fraco, né?";
         if (/pneu/.test(tudo)) return /final de ano|estrada|viagem/.test(normText(dor))
-          ? "Pneu careca pra pegar estrada no fim do ano?"
-          : "Teu pneu já era e tu ainda tá rodando assim?";
+          ? "Mano, vai pegar estrada com esse pneu careca aí?"
+          : "Teu pneu já era, né? E tu ainda rodando assim...";
         var m = dor.match(/^falta de (.+)$/i);
-        if (m) return "Cansado de ficar sem " + trimWords(m[1], 6) + "?";
+        if (m) return "Cansado de ficar sem " + trimWords(m[1], 6) + ", né?";
         m = dor.match(/^dificuldade (?:em|para|pra) (.+)$/i);
-        if (m) return "Tá difícil pra " + trimWords(m[1], 6) + ", né?";
+        if (m) return "Tá difícil pra " + trimWords(m[1], 6) + ", né? Eu sei bem como é.";
         m = dor.match(/^n[aã]o consigo (.+)$/i);
-        if (m) return "Tu também não consegue " + trimWords(m[1], 6) + "?";
+        if (m) return "Tu também não consegue " + trimWords(m[1], 6) + "? Cara, eu era igualzinho.";
         if (dor.split(/\s+/).length <= 10 && /\b(eu|tu|você|tá|está|era|foi|nunca|não|postava|vendia|perdia|ninguém)\b/i.test(dor)) {
           return capFirst(trimWords(dor, 10)) + "?";
         }
-        return "Isso aqui também tá te travando todo dia?";
+        return "Isso aqui também te trava todo dia, né?";
       }
       function produtoFrase(filled, raw, st) {
-        if (/prompt/.test(normText(filled[0] || ""))) return "Eu respondo o funil e ele monta o prompt profissional.";
-        if (st && st.tipo === "digital") return "Ele faz o trabalho pesado por ti, direto no celular.";
-        if (!((raw || [])[0] || "").trim()) return "Eu resolvi com um produto simples, direto ao ponto.";
-        return "Eu resolvi com " + produtoRef(filled[0]) + ".";
+        if (/prompt/.test(normText(filled[0] || ""))) return "Aí eu respondo rapidinho e ele monta prontinho.";
+        if (st && st.tipo === "digital") return "Ele faz a parte chata por mim, direto do celular mesmo.";
+        if (!((raw || [])[0] || "").trim()) return "Aí eu achei um negócio simples que resolveu, saca?";
+        return "Aí eu peguei " + produtoRef(filled[0]) + " e, mano, resolveu.";
       }
       function resultadoFrase(st) {
-        if (st && st.tipo === "digital") return "Funciona no celular e no computador, sem complicação.";
-        if (st && st.tipo === "pneu") return "Pneu novo, sulco fundo e estrada tranquila.";
-        return "Simples de usar e tu vê o resultado na hora.";
+        if (st && st.tipo === "digital") return "Roda no celular e no PC, sem frescura nenhuma.";
+        if (st && st.tipo === "pneu") return "Pneu novinho, sulco fundo... aí sim dá pra viajar tranquilo, né?";
+        return "É bem simples de usar e o resultado tu vê na hora, tá ligado?";
       }
       function provaFrase(filled, raw, st) {
         var provaRaw = ((raw || [])[2] || "").trim();
         if (provaRaw && provaRaw.split(/\s+/).length >= 4 && !/antes\/depois/i.test(provaRaw)) {
-          return "Olha: " + trimWords(cleanAns(provaRaw), 8) + ".";
+          return "Olha isso aqui, ó: " + trimWords(cleanAns(provaRaw), 8) + ".";
         }
         return (st && st.provaFalada) || "Olha isso funcionando de verdade aqui.";
       }
@@ -3292,61 +3292,74 @@
           var res = resultadoFrase(st);
           var fim = ctaFalado(cta) + ".";
           if (clipes === 1) falas = [hook + " " + provaC + " " + fim];
-          else if (clipes === 2) falas = [hook + " " + prod, prova + " Quer fazer igual? " + fim];
-          else if (clipes === 3) falas = [hook + " " + prod, prova + " " + res, "Quer testar sem complicação? " + fim];
+          else if (clipes === 2) falas = [hook + " " + prod, prova + " Quer também? " + fim];
+          else if (clipes === 3) falas = [hook + " " + prod, prova + " " + res, "Quer testar também, sem complicação? " + fim];
           else falas = [
-            hook + " Eu já tinha tentado de tudo e nada resolvia.",
+            hook + " Cara, eu já tinha tentado de tudo e nada resolvia, nada.",
             prod + " " + res,
-            prova + " Vê de perto, sem truque.",
-            "Se tu quer resolver isso também, não espera. " + fim
+            prova + " Vê de perto aqui, ó, sem truque nenhum.",
+            "Se tu quer resolver isso também, mano, não fica esperando não. " + fim
           ];
         } else if (s.c === "Educativo") {
           var a1raw = ((raw || [])[1] || "").trim();
           var pergunta = (a1raw && (/\?/.test(a1raw) || /^(como|qual|por ?que|o que|quem)/i.test(a1raw)))
             ? capFirst(trimWords(cleanAns(filled[1]), 14)) + "?"
             : ((raw || [])[0] || "").trim()
-              ? "Você sabe como funciona: " + trimWords(cleanAns(filled[0]), 8) + "?"
-              : "Você sabe como isso funciona por dentro?";
+              ? "Cê sabe como funciona " + trimWords(cleanAns(filled[0]), 8) + "?"
+              : "Cê sabe como isso funciona por dentro?";
           var apoio = ((raw || [])[0] || "").trim()
-            ? "Olha por dentro: " + trimWords(cleanAns(filled[0]), 8) + ", peça por peça."
-            : "Olha por dentro, peça por peça, sem pular nada.";
+            ? "Pô, olha por dentro aqui, ó: " + trimWords(cleanAns(filled[0]), 8) + ", pecinha por pecinha."
+            : "Pô, olha por dentro aqui, ó, pecinha por pecinha.";
           var exemplo = ((raw || [])[2] || "").trim()
-            ? "Olha o exemplo: " + trimWords(cleanAns(filled[2]), 12) + "."
-            : "Olha o exemplo acontecendo na tela, peça por peça.";
-          var concl = beatFala(filled, raw, 3, "E é assim que funciona por dentro.", "!");
+            ? "Olha o exemplo aqui, ó: " + trimWords(cleanAns(filled[2]), 12) + "."
+            : "Olha o exemplo rolando na tela aqui, ó, pecinha por pecinha.";
+          var concl = beatFala(filled, raw, 3, "E é assim, ó, que funciona por dentro. Legal, né?", "!");
           if (clipes === 1) falas = [pergunta + " " + concl];
           else if (clipes === 2) falas = [pergunta + " " + apoio, exemplo + " " + concl];
           else if (clipes === 3) falas = [pergunta + " " + apoio, exemplo, concl];
           else falas = [pergunta, apoio, exemplo, concl];
         } else if (s.c === "Estético") {
           var linha = beatFala(filled, raw, 3, "", "!");
-          if (!linha) linha = beatFala(filled, raw, 0, "Olha isso até o fim.", "!");
-          falas = [linha, "Repara nesse detalhe aqui.", "Fica mais um pouco e olha isso.", linha].slice(0, clipes);
+          if (!linha) linha = beatFala(filled, raw, 0, "Fica aí e olha isso até o fim, vai.", "!");
+          falas = [linha, "Repara nesse detalhe aqui, ó.", "Fica mais um pouquinho e olha isso aqui.", linha].slice(0, clipes);
         } else { /* Humor e História */
           var fb = s.c === "História"
-            ? ["Ninguém acreditou quando isso aconteceu naquela noite.", "E aí a situação piorou de um jeito que ninguém esperava.", "Ninguém tava preparado pro que veio depois disso.", "E foi aí que tudo mudou pra sempre!"]
-            : ["Olha o que aconteceu aqui, do nada, sem ninguém pedir.", "E aí piorou de um jeito absurdo, na frente de todo mundo.", "Ninguém tava preparado pra isso, nem ele mesmo.", "E foi aí que tudo deu errado de vez!"];
+            ? ["Mano, ninguém acreditou quando isso aconteceu naquela noite.", "E aí, do nada, a situação piorou de um jeito que ninguém esperava.", "Ninguém tava preparado pro que veio depois, tá ligado?", "E foi aí que tudo mudou pra sempre, mano!"]
+            : ["Mano, olha o que aconteceu aqui, do nada, sem ninguém pedir.", "E aí piorou de um jeito absurdo, bem na frente de todo mundo.", "Ninguém tava preparado pra isso, nem ele mesmo, saca?", "E foi aí que tudo deu errado de vez, mano!"];
           var abertura = beatFala(filled, raw, 1, fb[0]);
           var piora = beatFala(filled, raw, 2, fb[1]);
           var fechoRaw = cleanAns(filled[3] || "");
           var fecho = !((raw || [])[3] || "").trim() ? fb[3]
-            : /^final aberto$/i.test(fechoRaw) ? "E ninguém sabe o que aconteceu depois."
-            : /entidade vence/i.test(fechoRaw) ? "E no fim, a entidade venceu."
-            : /escapa por pouco/i.test(fechoRaw) ? "Ele escapou. Por muito pouco."
-            : /cliffhanger|parte 2/i.test(fechoRaw) ? "E a continuação disso ninguém esperava."
+            : /^final aberto$/i.test(fechoRaw) ? "E ninguém sabe o que aconteceu depois, tá ligado?"
+            : /entidade vence/i.test(fechoRaw) ? "E no fim, mano, a entidade venceu."
+            : /escapa por pouco/i.test(fechoRaw) ? "Ele escapou, pô. Por muito pouco."
+            : /cliffhanger|parte 2/i.test(fechoRaw) ? "E a continuação disso... ninguém esperava, mano."
             : beatFala(filled, raw, 3, fb[3], "!");
           if (clipes === 1) falas = [abertura + " " + fecho];
           else if (clipes === 2) falas = [abertura, fecho];
           else if (clipes === 3) falas = [abertura, piora, fecho];
           else falas = [abertura, piora, fb[2], fecho];
         }
+        /* fala humanizada (2026-12-30): contrações e zero texto corporativo,
+           pra não soar AI slop — vale pra resposta do funil também */
+        falas = falas.map(function (f) {
+          return f
+            .replace(/não perca essa oportunidade incrível/gi, "não fica esperando não")
+            .replace(/oportunidade incrível/gi, "chance boa")
+            .replace(/solução inovadora/gi, "negócio que resolve")
+            .replace(/descubra/gi, "olha só")
+            .replace(/Você/g, "Cê").replace(/você/g, "cê")
+            .replace(/estava/g, "tava").replace(/está/g, "tá")
+            .replace(/estão/g, "tão").replace(/estou/g, "tô")
+            .replace(/ para /g, " pra ");
+        });
         /* teto por clipe: ~20 palavras em 8s, sem cortar o fecho/CTA */
         return falas.map(function (f) {
           var w = f.split(/\s+/);
           if (w.length <= 20) return f;
           var frases = f.match(/[^.!?]+[.!?]+/g) || [f];
           while (frases.join(" ").split(/\s+/).length > 20 && frases.length > 2) frases.splice(1, 1);
-          var out = frases.join(" ");
+          var out = frases.join(" ").replace(/\s+/g, " ");
           return out.split(/\s+/).length > 20 ? trimWords(out, 20) + "." : out;
         });
       }
@@ -3794,7 +3807,7 @@
           lines.push("Ação: " + acoes[i] + ".");
           lines.push("Câmera: " + camera + ".");
           lines.push(falas
-            ? "Fala exata, somente isto (" + narCurto + (voz ? "; " + voz : ", pt-BR natural") + "): \u201c" + falas[i] + "\u201d"
+            ? "Fala exata, somente isto (" + narCurto + (voz ? "; " + voz : ", pt-BR natural, entrega de conversa relaxada com pausas e respiração, sem voz de locutor nem leitura robótica") + "): \u201c" + falas[i] + "\u201d"
             : "Sem fala: só som ambiente, SFX e música do estilo.");
           lines.push(textoRule(i === 0 ? headline || null : null, i > 0));
           clipTexts.push(lines.join("\n"));
