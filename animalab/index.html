@@ -973,8 +973,6 @@
       .niche-bar b{font-size:15px}
       .niche-bar .niche-change{margin-left:auto;min-height:44px;padding:0 14px;border:1px solid #3b2a63;
         border-radius:10px;background:transparent;color:#c4b5fd;font-weight:700}
-      .niche-styles{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-      .niche-styles .chip{min-height:44px}
     </style>
   </head>
   <body>
@@ -5079,7 +5077,7 @@
         var card = $("funnel-card");
         card.innerHTML = "";
 
-        /* aba Vendas: barra do nicho ativo + troca de estilo de venda */
+        /* aba Vendas: barra do nicho ativo (sem chips de estilo — outro estilo é na aba Vídeo) */
         var nicheAtivo = (s.c === "Produto/Venda" && styleState.salesNiche)
           ? salesNicheById(styleState.salesNiche) : null;
         if (nicheAtivo) {
@@ -5091,24 +5089,7 @@
           nchange.type = "button"; nchange.className = "niche-change";
           nchange.textContent = "Trocar nicho";
           nchange.addEventListener("click", function () { openSalesGrid(); });
-          var nstyles = document.createElement("div");
-          nstyles.className = "niche-styles";
-          nstyles.setAttribute("role", "group");
-          nstyles.setAttribute("aria-label", "Estilo de venda");
-          ["UGC realista (pessoa pra câmera)", "Receita POV", "Antes / depois",
-           "Review / unboxing IA", "Fashion try-on / lookbook", "Produto macro / ASMR de produto"]
-          .forEach(function (nome) {
-            var idx = -1;
-            STYLES.forEach(function (st, i2) { if (st.n === nome) idx = i2; });
-            if (idx < 0) return;
-            var b = document.createElement("button");
-            b.type = "button"; b.className = "chip";
-            b.textContent = nome.replace(" realista (pessoa pra câmera)", "").replace(" IA", "").replace(" de produto", "");
-            b.setAttribute("aria-pressed", styleState.selected === idx ? "true" : "false");
-            b.addEventListener("click", function () { selectStyle(idx); });
-            nstyles.appendChild(b);
-          });
-          nbar.appendChild(ntitle); nbar.appendChild(nchange); nbar.appendChild(nstyles);
+          nbar.appendChild(ntitle); nbar.appendChild(nchange);
           card.appendChild(nbar);
         }
 
